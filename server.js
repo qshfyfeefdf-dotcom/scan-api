@@ -1,5 +1,6 @@
 const express = require("express");
 const zlib = require("zlib");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,11 +11,16 @@ const DISCORD_WEBHOOK_URL =
 
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+app.use(express.static(path.join(__dirname, "public")));
 
 const sessions = new Map();
+let lastScanRecord = null;
 
 function normalizeCode(code) {
-  return String(code || "").trim().toUpperCase();
+  return String(code || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 }
 
 function decodeGzipBase64(b64) {
@@ -29,6 +35,15 @@ function decodeGzipBase64(b64) {
     }
   } catch (_) {
     return "";
+  }
+}
+
+function parseJsonSafe(rawText) {
+  if (!rawText || typeof rawText !== "string") return null;
+  try {
+    return JSON.parse(rawText);
+  } catch (_) {
+    return null;
   }
 }
 
@@ -72,6 +87,10 @@ app.get("/", (req, res) => {
   res.status(200).send("API en ligne");
 });
 
+app.get("/c", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 app.post("/check", (req, res) => {
   const code = normalizeCode(req.body?.code || req.query?.code);
 
@@ -99,34 +118,75 @@ app.post("/send", async (req, res) => {
   try {
     const body = req.body || {};
     const code = normalizeCode(
-      body.code || body.id || body.token || req.query?.code || "NO_CODE"
+      body.code || body.id || body.token || req.query?.code || "NOCODE"
     );
 
-    let decodedText = "";
+    const decodedReport =
+      typeof body.report === "string" && body.report.length > 0
+        ? decodeGzipBase64(body.report)
+        : "";
 
-    if (typeof body.data === "string" && body.data.length > 0) {
-      decodedText = decodeGzipBase64(body.data);
+    const decodedDataRaw =
+      typeof body.data === "string" && body.data.length > 0
+        ? decodeGzipBase64(body.data)
+        : "";
+
+    const parsedData =
+      typeof body.data === "object" && body.data !== null
+        ? body.data
+        : parseJsonSafe(decodedDataRaw);
+
+    let discordText = "";
+    if (decodedReport) {
+      discordText = decodedReport;
+    } else if (decodedDataRaw) {
+      discordText = decodedDataRaw;
     } else if (typeof body.payload === "string" && body.payload.length > 0) {
-      decodedText = decodeGzipBase64(body.payload);
+      discordText = decodeGzipBase64(body.payload);
     } else if (typeof body.content === "string" && body.content.length > 0) {
-      decodedText = body.content;
+      discordText = body.content;
     } else if (typeof body.text === "string" && body.text.length > 0) {
-      decodedText = body.text;
+      discordText = body.text;
     } else {
-      decodedText = JSON.stringify(body, null, 2);
+      discordText = JSON.stringify(body, null, 2);
     }
 
-    sessions.set(code, {
+    const scanRecord = {
       code,
       updatedAt: Date.now(),
       received: true,
-      size: decodedText.length
-    });
+      size: discordText.length,
+      verdict: body.verdict || parsedData?.verdict || "RAS",
+      counts: {
+        high: Number(body.high ?? parsedData?.high ?? 0),
+        med: Number(body.med ?? parsedData?.med ?? 0),
+        low: Number(body.low ?? parsedData?.low ?? 0)
+      },
+      meta: {
+        pc: body.pc || parsedData?.info?.pc || "",
+        user: body.user || parsedData?.info?.user || "",
+        dur: body.dur || parsedData?.info?.dur || "",
+        admin: Boolean(body.admin ?? parsedData?.info?.admin),
+        upMin: Number(body.upMin ?? parsedData?.info?.up ?? 0),
+        ran7: Number(body.ran7 ?? parsedData?.info?.ran7 ?? 0),
+        ranY: Number(body.ranY ?? parsedData?.info?.ranY ?? 0),
+        del: Number(body.del ?? parsedData?.info?.del ?? 0),
+        hw: body.hw || parsedData?.hw || null,
+        steam: body.steam || []
+      },
+      groups: Array.isArray(body.groups) ? body.groups : [],
+      data: parsedData || {},
+      reportText: decodedReport || discordText
+    };
 
-    await sendToDiscord(code, decodedText);
+    sessions.set(code, scanRecord);
+    lastScanRecord = scanRecord;
+
+    await sendToDiscord(code, discordText);
 
     return res.status(200).json({
       ok: true,
+      msg: "Scan reçu et transmis au staff.",
       code,
       forwardedToDiscord: Boolean(DISCORD_WEBHOOK_URL)
     });
@@ -137,6 +197,23 @@ app.post("/send", async (req, res) => {
       error: err.message || "Erreur interne serveur"
     });
   }
+});
+
+app.get("/api/scan", (req, res) => {
+  const code = normalizeCode(req.query?.code);
+  const record = code ? sessions.get(code) : lastScanRecord;
+
+  if (!record || !record.received) {
+    return res.status(404).json({
+      ok: false,
+      msg: code ? `Aucun scan reçu pour le code ${code}.` : "Aucun scan disponible."
+    });
+  }
+
+  return res.status(200).json({
+    ok: true,
+    scan: record
+  });
 });
 
 app.listen(PORT, () => {
