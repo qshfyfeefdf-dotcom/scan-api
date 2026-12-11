@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SCAN PC — Anti-Cheat FiveM &amp; Forensics</title>
+  <title>SCAN PC — Anti-Cheat FiveM &amp; Forensics Windows</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -18,9 +18,9 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            bg: '#070b14',
-            card: '#0e1628',
-            cardHover: '#142038',
+            bg: '#060a14',
+            card: '#0d1527',
+            cardHover: '#131f39',
             border: '#1e2b45',
           }
         }
@@ -29,150 +29,429 @@
   </script>
   <style>
     body {
-      background-color: #070b14;
+      background-color: #060a14;
       color: #e2e8f0;
       font-family: 'Inter', sans-serif;
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 0%, rgba(99, 102, 241, 0.12), transparent 35%);
+        radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.13), transparent 36%);
     }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-track { background: #060a14; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
     .glass {
-      background: rgba(14, 22, 40, 0.82);
+      background: rgba(13, 21, 39, 0.84);
       backdrop-filter: blur(14px);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
-  <!-- ÉCRAN CONNEXION / CRÉATION DE COMPTE + ACCÈS RAPIDE INSTALLATEUR -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#070b14]/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 my-auto">
+  <!-- =======================================================================
+       1. PAGE D'ACCUEIL (VITRINE + TARIFS + BOUTON LOGIN EN HAUT)
+       ======================================================================= -->
+  <div id="landingScreen" class="min-h-screen flex flex-col">
+    <!-- Barre du haut avec bouton Login -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-800/80 px-4 lg:px-10 py-4">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <a href="#" onclick="showLanding(); return false;" class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/25">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-black tracking-tight text-xl text-white">SCAN <span class="text-blue-500">PC</span></span>
+            <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/25">
+              FiveM Forensics
+            </span>
+          </div>
+        </a>
 
-      <!-- Colonne gauche : Présentation + Lien d'installation du scanner -->
-      <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between space-y-6">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300 text-xs font-semibold">
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="#features" class="hover:text-white transition">Fonctionnalités</a>
+          <a href="#pricing" class="hover:text-white transition">Tarifs</a>
+          <a href="#faq" class="hover:text-white transition">Fonctionnement</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button onclick="openAuthModal('register')" class="hidden sm:inline-flex items-center text-xs sm:text-sm font-semibold text-slate-300 hover:text-white px-3.5 py-2 rounded-xl border border-slate-700/80 hover:border-slate-600 transition cursor-pointer">
+            Activer une clé
+          </button>
+          <button onclick="openAuthModal('login')" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-blue-600/25 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+            </svg>
+            <span>Login</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="max-w-7xl mx-auto w-full px-4 lg:px-10 pt-14 pb-16 lg:pt-20 lg:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Vérification FiveM &amp; Analyse Système</span>
+            <span>Détection Anti-Cheat FiveM • Analyse complète Windows 10/11</span>
           </div>
 
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-2xl font-extrabold text-white tracking-tight">SCAN <span class="text-blue-500">PC</span></h2>
-              <p class="text-xs text-slate-400">Installation du scanner &amp; consultation des rapports</p>
-            </div>
-          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08]">
+            Vérifiez chaque joueur <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">en profondeur</span> avant de sanctionner.
+          </h1>
 
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Télécharge l'outil de scan pour analyser le poste, générer un code de session et transmettre le rapport directement vers le panel.
+          <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            SCAN PC analyse les traces système Windows (Prefetch, BAM, Amcache, SRUM, Journal USN, mémoire des services, injections DLL, spoofers, clés USB) et envoie un rapport clair directement sur votre panel staff.
           </p>
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Installateur Scanner Windows</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">v2026</span>
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#pricing" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition">
+              <span>Voir les prix du scanner</span>
+              <span>→</span>
+            </a>
+            <button onclick="openAuthModal('login')" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm px-6 py-3.5 rounded-xl border border-slate-700/80 transition cursor-pointer">
+              <span>Login &amp; Télécharger le scanner</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg">
+            <div>
+              <div class="text-2xl font-extrabold text-white">20+</div>
+              <div class="text-xs text-slate-400">Sources forensics analysées</div>
+            </div>
+            <div>
+              <div class="text-2xl font-extrabold text-blue-400">100%</div>
+              <div class="text-xs text-slate-400">Lecture seule (sans modification)</div>
+            </div>
+            <div>
+              <div class="text-2xl font-extrabold text-emerald-400">5-10 min</div>
+              <div class="text-xs text-slate-400">Rapport envoyé au panel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aperçu carte visuelle -->
+        <div class="lg:col-span-5">
+          <div class="bg-card border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400">Rapport #ABCD-1234</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-red-500/15 text-red-400 border border-red-500/30">SUSPECT</span>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <a id="scannerDownloadLink" href="#" target="_blank" rel="noopener"
-                 class="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition">
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-slate-900/80 border-l-4 border-l-red-500 border border-slate-800 rounded-lg p-3">
+                <div class="flex items-center justify-between font-mono font-bold text-white">
+                  <span>loader_x64.exe</span>
+                  <span class="text-red-400 text-[10px]">GRAVE</span>
+                </div>
+                <p class="text-slate-400 mt-1">Cheats connus détectés en mémoire + supprimé du journal USN juste avant le scan.</p>
+              </div>
+
+              <div class="bg-slate-900/80 border-l-4 border-l-amber-500 border border-slate-800 rounded-lg p-3">
+                <div class="flex items-center justify-between font-mono font-bold text-white">
+                  <span>Service SysMain redémarré</span>
+                  <span class="text-amber-400 text-[10px]">À VÉRIFIER</span>
+                </div>
+                <p class="text-slate-400 mt-1">Relancé 4 minutes avant la vérification pour vider le cache en mémoire.</p>
+              </div>
+
+              <div class="bg-slate-900/80 border border-l-emerald-500 border border-slate-800 rounded-lg p-3">
+                <div class="flex items-center justify-between font-mono font-bold text-white">
+                  <span>Empreintes HWID &amp; Comptes</span>
+                  <span class="text-emerald-400 text-[10px]">EXTRAIT</span>
+                </div>
+                <p class="text-slate-400 mt-1">Steam, Rockstar Social Club, sessions FiveM et périphériques USB listés.</p>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="openAuthModal('login')" class="w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 border border-blue-500/30 text-xs font-bold transition cursor-pointer">
+                Se connecter (Login) pour télécharger le scanner →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fonctionnalités -->
+    <section id="features" class="max-w-7xl mx-auto w-full px-4 lg:px-10 py-14 border-t border-slate-800/70">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Ce que le scanner analyse automatiquement</h2>
+        <p class="text-sm text-slate-400 mt-2">Chaque trace Windows est croisée pour éviter les faux positifs et repérer les suppressions de dernière minute.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="bg-card border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-blue-400 font-bold text-sm">01. Programmes &amp; Mémoire</div>
+          <h3 class="text-white font-bold text-base">Prefetch, BAM, Amcache, SRUM &amp; DPS</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Retrouve les exécutables lancés même s'ils ont été supprimés ou renommés avant le contrôle.</p>
+        </div>
+
+        <div class="bg-card border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-indigo-400 font-bold text-sm">02. Journal NTFS (USN)</div>
+          <h3 class="text-white font-bold text-base">Fichiers supprimés &amp; nettoyeurs</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Détecte les suppressions massives de fichiers `.pf`, journaux d'événements effacés ou scripts PowerShell de nettoyage.</p>
+        </div>
+
+        <div class="bg-card border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-emerald-400 font-bold text-sm">03. FiveM, DLL &amp; Spoofers</div>
+          <h3 class="text-white font-bold text-base">Injections, drivers &amp; HWID</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Inspecte les plugins `.asi`, DLL non signées, drivers vulnérables, cartes DMA, boîtiers USB et comptes Steam/Rockstar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grille des Prix -->
+    <section id="pricing" class="max-w-7xl mx-auto w-full px-4 lg:px-10 py-16 border-t border-slate-800/70">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/25">Tarifs &amp; Licences</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-3">Choisissez votre accès Scanner</h2>
+        <p class="text-sm text-slate-400 mt-2">Une fois votre clé reçue, cliquez sur <strong class="text-white">Login</strong> en haut pour créer votre compte et télécharger l'exécutable du scanner.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Offre 1 -->
+        <div class="bg-card border border-slate-800 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-300">Starter</span>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">1 Mois</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-black text-white">9,99€</span>
+              <span class="text-xs text-slate-400">/ mois</span>
+            </div>
+            <p class="text-xs text-slate-400">Idéal pour un petit staff ou un serveur en ouverture.</p>
+            <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
+              <li>✓ 1 clé d'accès panel + téléchargement scanner</li>
+              <li>✓ Scans complets Windows 10 &amp; 11</li>
+              <li>✓ Chronologie 7 jours &amp; alertes classées</li>
+              <li>✓ Export rapport `.txt` &amp; lien VirusTotal</li>
+            </ul>
+          </div>
+          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
+            J'ai une clé — Activer
+          </button>
+        </div>
+
+        <!-- Offre 2 (Populaire) -->
+        <div class="bg-gradient-to-b from-[#111d38] to-card border-2 border-blue-500 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6 shadow-2xl shadow-blue-600/15 relative">
+          <div class="absolute -top-3.5 right-6 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+            Populaire
+          </div>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-blue-300">Serveur RP</span>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300">3 Mois</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-black text-white">24,99€</span>
+              <span class="text-xs text-slate-400">/ 3 mois</span>
+            </div>
+            <p class="text-xs text-slate-300">Pour les équipes de modération actives avec vérifications quotidiennes.</p>
+            <ul class="space-y-2.5 text-xs text-slate-200 pt-2 border-t border-slate-800">
+              <li>✓ Jusqu'à 5 clés d'accès pour votre staff</li>
+              <li>✓ Téléchargement direct du scanner officiel</li>
+              <li>✓ Analyse USN, Prefetch, Amcache, SRUM, DPS</li>
+              <li>✓ Détection spoofers, DMA, macros &amp; comptes</li>
+              <li>✓ Support prioritaire Discord</li>
+            </ul>
+          </div>
+          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/25 transition cursor-pointer">
+            Activer mon accès Serveur RP
+          </button>
+        </div>
+
+        <!-- Offre 3 -->
+        <div class="bg-card border border-slate-800 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-300">Lifetime / Network</span>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">À vie</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-black text-white">49,99€</span>
+              <span class="text-xs text-slate-400">/ paiement unique</span>
+            </div>
+            <p class="text-xs text-slate-400">Accès permanent avec toutes les mises à jour de signatures.</p>
+            <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
+              <li>✓ Accès illimité à vie au panel &amp; au scanner</li>
+              <li>✓ Mises à jour automatiques des détections</li>
+              <li>✓ Historique complet des rapports par code</li>
+              <li>✓ Idéal gros serveurs &amp; multi-projets</li>
+            </ul>
+          </div>
+          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
+            Activer une clé Lifetime
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ / Fonctionnement -->
+    <section id="faq" class="max-w-5xl mx-auto w-full px-4 lg:px-10 py-14 border-t border-slate-800/70">
+      <h2 class="text-2xl font-extrabold text-white text-center mb-8">Comment installer et utiliser le scanner ?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">1</div>
+          <h3 class="text-white font-bold text-sm">Connexion via Login</h3>
+          <p class="text-slate-400 leading-relaxed">Cliquez sur <strong class="text-white">Login</strong> en haut à droite et connectez-vous avec votre identifiant et votre clé.</p>
+        </div>
+        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">2</div>
+          <h3 class="text-white font-bold text-sm">Installation du Scanner</h3>
+          <p class="text-slate-400 leading-relaxed">Téléchargez directement <strong class="text-white">ScanPC_FiveM.bat</strong> depuis l'espace Login et lancez-le en Administrateur.</p>
+        </div>
+        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">3</div>
+          <h3 class="text-white font-bold text-sm">Analyse &amp; Verdict</h3>
+          <p class="text-slate-400 leading-relaxed">Entrez le code à 8 caractères : le rapport s'affiche automatiquement sur votre panel staff.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-800/80 py-6 px-4 lg:px-10 text-center text-xs text-slate-500 mt-auto">
+      SCAN PC • Outil d'aide à la vérification FiveM — Toujours croiser plusieurs indices avant toute sanction.
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       2. ÉCRAN LOGIN + TÉLÉCHARGEMENT DIRECT DU SCANNER (.BAT)
+       ======================================================================= -->
+  <div id="loginScreen" class="hidden fixed inset-0 z-50 bg-[#060a14]/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="showLanding()" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl transition cursor-pointer">
+          <span>← Retour à l'accueil &amp; aux prix</span>
+        </button>
+        <span class="text-xs font-mono text-slate-400">Espace Login &amp; Installateur</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Colonne gauche : Téléchargement direct du scanner -->
+        <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Installateur officiel prêt</span>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">SCAN <span class="text-blue-500">PC</span></h2>
+                <p class="text-xs text-slate-400">Téléchargement du scanner Windows (.bat)</p>
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Installe le scanner officiel directement depuis ce bouton. Une fois lancé sur le PC à vérifier, entre le code à 8 signes pour lancer l'analyse.
+            </p>
+
+            <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">ScanPC_FiveM.bat</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">Admin auto</span>
+              </div>
+
+              <button type="button" onclick="downloadScannerFile()"
+                      class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg shadow-blue-600/25 transition cursor-pointer">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
                 </svg>
-                <span>Télécharger le Scanner</span>
-              </a>
-              <button type="button" onclick="copyScannerLink()"
-                      class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3.5 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
-                <span>Copier le lien</span>
+                <span>Télécharger / Installer le Scanner (.bat)</span>
               </button>
             </div>
 
-            <div id="scannerUrlDisplay" class="text-[11px] font-mono text-slate-400 truncate bg-slate-900/90 px-3 py-2 rounded-lg border border-slate-800/80"></div>
+            <ol class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span>Télécharge <strong class="text-white">ScanPC_FiveM.bat</strong> et double-clique dessus (il demande automatiquement les droits Administrateur).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span>Sur Windows SmartScreen : clique sur <strong class="text-white">Informations complémentaires → Exécuter quand même</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span>Entre le code à 8 caractères dans la fenêtre du scanner, puis consulte le résultat dans le panel.</span>
+              </li>
+            </ol>
           </div>
 
-          <ol class="space-y-2 text-xs text-slate-300">
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
-              <span>Télécharge le fichier du scanner et exécute-le en tant qu'<strong class="text-white">Administrateur</strong>.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
-              <span>Si Windows affiche un avertissement SmartScreen, clique sur <strong class="text-white">Informations complémentaires → Exécuter quand même</strong>.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
-              <span>Récupère le <strong class="text-white">code de scan</strong> généré à la fin puis charge-le dans le panel.</span>
-            </li>
-          </ol>
+          <div id="authToast" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
         </div>
 
-        <div id="authToast" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
-      </div>
-
-      <!-- Colonne droite : Connexion / Création de compte + Clé -->
-      <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-lg font-extrabold text-white tracking-tight">ACCÈS <span class="text-blue-500">PANEL</span></h1>
-            <p class="text-xs text-slate-400">Identifiant, mot de passe et clé requis</p>
-          </div>
-          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">50 clés</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
-          <button type="button" id="modeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
-            Connexion
-          </button>
-          <button type="button" id="modeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
-            Créer un compte
-          </button>
-        </div>
-
-        <div id="loginError" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
-
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
-            <input id="authUser" type="text" required autocomplete="username" placeholder="Ex: nkw"
-                   class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
-            <div class="relative">
-              <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
-                     class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
-                👁
-              </button>
+        <!-- Colonne droite : Connexion / Création de compte + Clé -->
+        <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-lg font-extrabold text-white tracking-tight">LOGIN <span class="text-blue-500">STAFF</span></h1>
+              <p class="text-xs text-slate-400">Identifiant, mot de passe et clé requis</p>
             </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">Accès Clé</span>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
-            <input id="authKey" type="text" required placeholder="Ex: SCAN-2026-K01"
-                   class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+          <div class="grid grid-cols-2 gap-2 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="modeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+              Connexion
+            </button>
+            <button type="button" id="modeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+              Créer un compte
+            </button>
           </div>
 
-          <button id="authSubmitBtn" type="submit"
-                  class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
-            Se connecter avec la clé
-          </button>
-        </form>
+          <div id="loginError" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
+
+          <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
+              <input id="authUser" type="text" required autocomplete="username" placeholder="Ex: nkw"
+                     class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
+              <div class="relative">
+                <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
+                       class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
+                  👁
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
+              <input id="authKey" type="text" required placeholder="Ex: SCAN-2026-K01"
+                     class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+            </div>
+
+            <button id="authSubmitBtn" type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
+              Se connecter avec la clé
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- APPLICATION PRINCIPALE -->
+  <!-- =======================================================================
+       3. PANEL D'ANALYSE DES RAPPORTS (APRÈS CONNEXION)
+       ======================================================================= -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -193,13 +472,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <a id="headerDownloadLink" href="#" target="_blank" rel="noopener"
-             class="inline-flex items-center gap-1.5 bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 text-xs font-semibold px-3 py-2 rounded-lg border border-blue-500/30 transition">
+          <button type="button" onclick="downloadScannerFile()"
+                  class="inline-flex items-center gap-1.5 bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 text-xs font-semibold px-3 py-2 rounded-lg border border-blue-500/30 transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
             </svg>
-            <span>Installer Scanner</span>
-          </a>
+            <span>Installer Scanner (.bat)</span>
+          </button>
 
           <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg overflow-hidden focus-within:border-blue-500 transition">
             <span class="pl-3 text-xs text-slate-500 font-mono">#</span>
@@ -481,13 +760,209 @@
     </footer>
   </div>
 
+  <!-- Contenu complet du scanner Windows (.bat) -->
+  <script id="scannerBatTemplate" type="text/plain">@echo off
+setlocal
+title Scan PC
+set "SELF=%~f0"
+rem 03/12 : fltmc au lieu de net session (echouait meme en admin si le service Serveur est coupe = fenetres a l'infini)
+rem + marqueur elev : la copie relancee en admin ne redemande jamais
+if /i not "%~1"=="elev" (
+    "%SystemRoot%\System32\fltmc.exe" >nul 2>&1
+    if errorlevel 1 (
+        echo Demande des droits administrateur / Asking for administrator rights...
+        "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "Start-Process -FilePath $env:SELF -ArgumentList 'elev' -Verb RunAs"
+        exit /b
+    )
+)
+echo  Ouverture du scanner... / Opening the scanner...
+start "" "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -Command "$s=[IO.File]::ReadAllText($env:SELF); $m=':::PS'+'START:::'; $i=$s.LastIndexOf($m); iex $s.Substring($i+$m.Length)"
+exit /b
+
+:::PSSTART:::
+$ErrorActionPreference = 'SilentlyContinue'
+$ProgressPreference    = 'SilentlyContinue'
+try { (Get-Process -Id $PID).PriorityClass = 'High' } catch {}
+try {
+    Add-Type -Name C32 -Namespace W -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetStdHandle(int h); [DllImport("kernel32.dll")] public static extern bool GetConsoleMode(IntPtr h, out uint m); [DllImport("kernel32.dll")] public static extern bool SetConsoleMode(IntPtr h, uint m);'
+    $hIn = [W.C32]::GetStdHandle(-10); $cm = [uint32]0
+    if ([W.C32]::GetConsoleMode($hIn, [ref]$cm)) { if ($cm -band 0x40) { $cm = $cm - 0x40 }; [void][W.C32]::SetConsoleMode($hIn, ($cm -bor 0x80)) }
+} catch {}
+$Api = 'https://scan-api-d2ij.onrender.com/'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+function Send-Api([string]$what, $obj) {
+    $body = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $obj -Depth 6 -Compress))
+    $hdr = @{}; if ($obj.code) { $hdr['X-Scan-Code'] = [string]$obj.code }
+    if ($what -eq 'send' -and $srvRun) { $hdr['X-Scan-Run'] = $srvRun }
+    try {
+        return Invoke-RestMethod -Uri ($Api + $what) -Method Post -ContentType 'application/json; charset=utf-8' -Body $body -Headers $hdr -TimeoutSec 180 -UseBasicParsing
+    } catch {
+        try { return ($_.ErrorDetails.Message | ConvertFrom-Json) } catch { return $null }
+    }
+}
+
+$Gui = -not $env:SCAN_CONSOLE -and -not $env:SCAN_TEST -and -not $ScanWorker
+if ($Gui) {
+    try { Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase -ErrorAction Stop }
+    catch {
+        $env:SCAN_CONSOLE = '1'
+        Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', '$s=[IO.File]::ReadAllText($env:SELF); $m='':::PS''+''START:::''; $i=$s.LastIndexOf($m); iex $s.Substring($i+$m.Length); pause'
+        return
+    }
+    $xaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Verification PC" Width="620" Height="470" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Background="#0A1330" Foreground="#E8ECF7" FontFamily="Segoe UI" FontSize="14">
+  <Window.Resources>
+    <Style x:Key="Btn" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="26,11"/><Setter Property="Background" Value="#3466E6"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.88"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="34,26,34,24" TextElement.Foreground="#E8ECF7" TextElement.FontFamily="Segoe UI">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" Orientation="Horizontal">
+      <TextBlock Text="SCAN" FontSize="34" FontWeight="Black"/>
+      <TextBlock Text=" PC" FontSize="34" FontWeight="Black" Foreground="#3466E6"/>
+      <Border Background="#12204A" CornerRadius="4" Margin="16,8,0,8" Padding="10,0" VerticalAlignment="Center">
+        <TextBlock Text="V&#201;RIFICATION PC" FontSize="12" FontWeight="Bold" Foreground="#8D9BC4" VerticalAlignment="Center" Margin="0,5"/>
+      </Border>
+    </StackPanel>
+
+    <StackPanel x:Name="PageCode" Grid.Row="1" VerticalAlignment="Center">
+      <TextBlock Text="Entre le code re&#231;u en MP sur Discord" FontSize="20" FontWeight="SemiBold"/>
+      <TextBlock Text="Enter the code from your Discord DM" Foreground="#8D9BC4" Margin="0,2,0,16"/>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Background="#12204A" BorderBrush="#1B2A57" BorderThickness="1" CornerRadius="6">
+          <TextBox x:Name="CodeBox" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White" FontFamily="Consolas"
+                   FontSize="24" Padding="14,9" MaxLength="12" CharacterCasing="Upper" VerticalContentAlignment="Center"/>
+        </Border>
+        <Button x:Name="GoBtn" Grid.Column="1" Style="{StaticResource Btn}" Content="Lancer le scan" Margin="12,0,0,0" IsDefault="True"/>
+      </Grid>
+      <TextBlock x:Name="CodeMsg" Margin="0,10,0,0" Foreground="#E5484D" TextWrapping="Wrap" MinHeight="20"/>
+      <TextBlock Margin="0,14,0,0" Foreground="#8D9BC4" TextWrapping="Wrap" FontSize="13"
+                 Text="Le scan lit ton PC (programmes lanc&#233;s, fichiers suspects) et envoie le r&#233;sultat au staff. Il ne modifie et ne supprime rien.&#10;The scan reads your PC and sends the result to the staff. It changes nothing."/>
+    </StackPanel>
+
+    <StackPanel x:Name="PageScan" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+      <TextBlock Text="Scan en cours" FontSize="24" FontWeight="SemiBold"/>
+      <TextBlock Text="Scan in progress, do not close this window" Foreground="#8D9BC4" Margin="0,2,0,22"/>
+      <TextBlock x:Name="StepTxt" Text="D&#233;marrage..." FontSize="15" TextTrimming="CharacterEllipsis"/>
+      <Border Background="#12204A" CornerRadius="5" Height="12" Margin="0,12,0,0">
+        <Grid><Border x:Name="Bar" Background="#3466E6" CornerRadius="5" HorizontalAlignment="Left" Width="0"/></Grid>
+      </Border>
+      <Grid Margin="0,10,0,0">
+        <TextBlock x:Name="CountTxt" Foreground="#8D9BC4" Text="Etape 0"/>
+        <TextBlock x:Name="TimeTxt" Foreground="#8D9BC4" HorizontalAlignment="Right" Text="0 min 00"/>
+      </Grid>
+      <Border Background="#0E1B42" CornerRadius="6" Padding="14,11" Margin="0,26,0,0">
+        <TextBlock TextWrapping="Wrap" Foreground="#B8C3E6" FontSize="13"
+                   Text="Ne ferme pas cette fen&#234;tre et reste dans le vocal avec le staff. Le scan dure en g&#233;n&#233;ral 5 &#224; 15 minutes.&#10;Stay in the voice channel, it usually takes 5 to 15 minutes."/>
+      </Border>
+    </StackPanel>
+
+    <StackPanel x:Name="PageDone" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+      <Border x:Name="DoneDot" Width="54" Height="54" CornerRadius="27" Background="#2F9E5B" HorizontalAlignment="Left">
+        <TextBlock x:Name="DoneMark" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <TextBlock x:Name="DoneTitle" Text="Scan termin&#233;" FontSize="24" FontWeight="SemiBold" Margin="0,16,0,0"/>
+      <TextBlock x:Name="DoneTxt" Foreground="#B8C3E6" TextWrapping="Wrap" Margin="0,6,0,0"/>
+      <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+        <Button x:Name="ReportBtn" Style="{StaticResource Btn}" Background="#24335F" Content="Voir ce qui a &#233;t&#233; envoy&#233;"/>
+        <Button x:Name="CloseBtn" Style="{StaticResource Btn}" Content="Fermer" Margin="12,0,0,0"/>
+      </StackPanel>
+    </StackPanel>
+
+    <TextBlock Grid.Row="2" Foreground="#56638C" FontSize="12" TextWrapping="Wrap"
+               Text="Le seul scanner officiel est celui envoy&#233; par le bot en MP. Ne lance jamais un autre fichier. / Only run the scanner sent by the bot."/>
+  </Grid>
+</Window>
+'@
+    $ScanBody = if ($s -and $s.Contains(':::PS' + 'START:::')) { $s } else { [IO.File]::ReadAllText($env:SELF) }
+    $ScanBody = $ScanBody.Substring($ScanBody.LastIndexOf(':::PS' + 'START:::') + 13)
+    function U([string]$t) { [regex]::Unescape($t) }
+    $win = [Windows.Markup.XamlReader]::Parse($xaml)
+    $ui = @{}
+    foreach ($n in 'PageCode', 'PageScan', 'PageDone', 'CodeBox', 'GoBtn', 'CodeMsg', 'StepTxt', 'Bar', 'CountTxt', 'TimeTxt', 'DoneDot', 'DoneMark', 'DoneTitle', 'DoneTxt', 'ReportBtn', 'CloseBtn') { $ui[$n] = $win.FindName($n) }
+    $sync = [hashtable]::Synchronized(@{ N = 0; Total = 40; Step = 'Demarrage...'; Done = $false })
+    $script:worker = $null; $script:wps = $null; $script:t0 = $null
+    $ui.CodeBox.Focus() | Out-Null
+
+    $ui.GoBtn.Add_Click({
+        $c = ($ui.CodeBox.Text -replace '[^A-Za-z0-9]', '').ToUpper()
+        if ($c.Length -ne 8) { $ui.CodeMsg.Text = 'Le code fait 8 signes (ex : ABCD-1234). / The code has 8 characters.'; return }
+        $ui.GoBtn.IsEnabled = $false; $ui.CodeMsg.Foreground = '#8D9BC4'; $ui.CodeMsg.Text = (U 'V\u00e9rification du code... / Checking the code...')
+        $win.Dispatcher.Invoke([action]{}, 'Render')
+        $r = Send-Api 'check' @{ code = $c }
+        if (-not ($r -and $r.ok)) {
+            $ui.GoBtn.IsEnabled = $true; $ui.CodeMsg.Foreground = '#E5484D'
+            $ui.CodeMsg.Text = if ($r) { [string]$r.msg } else { 'Serveur injoignable : verifie ta connexion internet. / Server unreachable.' }
+            return
+        }
+        $sync.Code = $c; $sync.Lists = $r.lists; $sync.Nonce = [string]$r.nonce; $sync.Run = [string]$r.run
+        $ui.PageCode.Visibility = 'Collapsed'; $ui.PageScan.Visibility = 'Visible'
+        $rs = [runspacefactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'; $rs.Open()
+        $rs.SessionStateProxy.SetVariable('sync', $sync)
+        $rs.SessionStateProxy.SetVariable('ScanWorker', $true)
+        $rs.SessionStateProxy.SetVariable('ScanBody', $ScanBody)
+        $script:wps = [powershell]::Create(); $script:wps.Runspace = $rs
+        [void]$script:wps.AddScript('iex $ScanBody')
+        $script:worker = $script:wps.BeginInvoke()
+        $script:t0 = Get-Date
+        $timer.Start()
+    })
+    $timer = New-Object Windows.Threading.DispatcherTimer
+    $timer.Interval = [TimeSpan]::FromMilliseconds(300)
+    $timer.Add_Tick({
+        $el = (Get-Date) - $script:t0
+        $ui.TimeTxt.Text = '{0} min {1:00}' -f [math]::Floor($el.TotalMinutes), $el.Seconds
+        $tot = [math]::Max(1, [int]$sync.Total); $n = [math]::Min($tot, [int]$sync.N)
+        $ui.StepTxt.Text = [string]$sync.Step
+        $ui.CountTxt.Text = (U '\u00c9tape ') + "$n / $tot"
+        $ui.Bar.Width = [math]::Max(4, ($ui.Bar.Parent.ActualWidth) * $n / $tot)
+        if ($sync.Done -or ($script:worker -and $script:worker.IsCompleted)) {
+            $timer.Stop()
+            $ui.PageScan.Visibility = 'Collapsed'; $ui.PageDone.Visibility = 'Visible'
+            if ($sync.Done -and $sync.Sent) {
+                $ui.DoneTxt.Text = (U 'Le r\u00e9sultat a \u00e9t\u00e9 envoy\u00e9 au staff. Tu peux fermer cette fen\u00eatre.\nThe result was sent to the staff. You can close this window.')
+            } else {
+                $ui.DoneDot.Background = '#D64545'; $ui.DoneMark.Text = [string][char]0xE711
+                $ui.DoneTitle.Text = if ($sync.Done) { (U 'Envoi rat\u00e9') } else { (U 'Le scan s\u0027est arr\u00eat\u00e9') }
+                $err = if ($script:wps -and $script:wps.Streams.Error.Count) { [string]$script:wps.Streams.Error[0] } else { '' }
+                $ui.DoneTxt.Text = if ($sync.Report) { "Envoie ce fichier au staff / Send this file to the staff :`n$($sync.Report)" } else { "Previens le staff. / Tell the staff. $err" }
+            }
+            if (-not $sync.Report) { $ui.ReportBtn.Visibility = 'Collapsed' }
+        }
+    })
+    $ui.ReportBtn.Add_Click({ if ($sync.Report) { Start-Process explorer.exe -ArgumentList "`"$($sync.Report)`"" } })
+    $ui.CloseBtn.Add_Click({ $win.Close() })
+    $win.Add_Closing({
+        param($sender, $e)
+        if ($script:worker -and -not $script:worker.IsCompleted) {
+            $a = [Windows.MessageBox]::Show('Le scan n''est pas fini. Le staff ne recevra rien. Fermer quand meme ? / The scan is not finished, close anyway?', 'Scan PC', 'YesNo', 'Warning')
+            if ($a -ne 'Yes') { $e.Cancel = $true } else { try { $script:wps.Stop() } catch {} }
+        }
+    })
+    [void]$win.ShowDialog()
+    return
+}</script>
+
   <script>
     const API_BASE = window.location.origin.startsWith('http') && !window.location.origin.includes('localhost')
       ? window.location.origin
       : 'https://scan-api-d2ij.onrender.com';
-
-    // Remplace ce lien par l'URL directe de téléchargement de ton scanner (.exe / .bat)
-    const SCANNER_DOWNLOAD_URL = 'https://example.com/ScannerFiveM.exe';
 
     const STORAGE_TOKEN_KEY = 'scan_user_token';
     const STORAGE_USER_KEY = 'scan_user_name';
@@ -499,7 +974,7 @@
       isDemo: true,
       code: 'DEMO-2026',
       verdict: 'SUSPECT',
-      counts: { high: 2, med: 3, low: 4 },
+      counts: { high: 1, med: 1, low: 0 },
       meta: {
         pc: 'DESKTOP-FIVEM99',
         user: 'Joueur',
@@ -537,7 +1012,7 @@
             r: 'contient le nom de cheat \'skript.gg\', non signe, lance le 11/12 14:15 (2 fois), SUPPRIME ensuite',
             h: '9600B1DCB513130BD7428D6CF2F9841CC25304F7B0A9F0F1DFC7CD10823E39DD',
             c: 'Programme',
-            dl: 'https://cdn.discordapp.com/attachments/12093812/991823/loader_x64.exe'
+            dl: ''
           }
         ],
         runs: [],
@@ -554,22 +1029,45 @@
     let currentScan = structuredClone(DEMO_DATA);
     let currentAlertFilter = 'ALL';
 
-    function setupScannerLinks() {
-      const a1 = document.getElementById('scannerDownloadLink');
-      const a2 = document.getElementById('headerDownloadLink');
-      const disp = document.getElementById('scannerUrlDisplay');
-      if (a1) a1.href = SCANNER_DOWNLOAD_URL;
-      if (a2) a2.href = SCANNER_DOWNLOAD_URL;
-      if (disp) disp.textContent = SCANNER_DOWNLOAD_URL;
-    }
+    function downloadScannerFile() {
+      // Si le serveur expose /download/scanner.bat on l'utilise, sinon génération directe avec le script complet
+      const rawScript = document.getElementById('scannerBatTemplate')?.textContent || '';
+      const blob = new Blob([rawScript.replace(/\r?\n/g, '\r\n')], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ScanPC_FiveM.bat';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-    function copyScannerLink() {
-      navigator.clipboard.writeText(SCANNER_DOWNLOAD_URL).catch(() => {});
       const box = document.getElementById('authToast');
       if (box) {
         box.className = 'text-xs px-3 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
-        box.textContent = 'Lien du scanner copié dans le presse-papiers.';
+        box.textContent = 'Téléchargement de ScanPC_FiveM.bat lancé !';
         box.classList.remove('hidden');
+      }
+      showToast('Téléchargement de ScanPC_FiveM.bat lancé.', 'success');
+    }
+
+    function showLanding() {
+      document.getElementById('landingScreen').classList.remove('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+    }
+
+    function openAuthModal(mode = 'login', errorMsg = '') {
+      setAuthMode(mode);
+      document.getElementById('landingScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      const errBox = document.getElementById('loginError');
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
       }
     }
 
@@ -600,19 +1098,8 @@
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function showLoginScreen(errorMsg = '') {
-      document.getElementById('loginScreen').classList.remove('hidden');
-      document.getElementById('appShell').classList.add('hidden');
-      const errBox = document.getElementById('loginError');
-      if (errorMsg) {
-        errBox.textContent = errorMsg;
-        errBox.classList.remove('hidden');
-      } else {
-        errBox.classList.add('hidden');
-      }
-    }
-
     function showAppShell(username, key) {
+      document.getElementById('landingScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('userBadge').textContent = `Compte : ${username || 'Utilisateur'}`;
@@ -642,7 +1129,7 @@
         try {
           data = JSON.parse(rawText);
         } catch (_) {
-          throw new Error(`Le serveur a renvoyé une réponse non-JSON (HTTP ${res.status}). Vérifie que le déploiement Render est terminé.`);
+          throw new Error(`Le serveur a renvoyé une réponse non-JSON (HTTP ${res.status}).`);
         }
 
         if (!res.ok || !data.ok || !data.token) {
@@ -661,7 +1148,7 @@
           loadFromApi(urlCode);
         }
       } catch (err) {
-        showLoginScreen(err.message || 'Erreur de connexion au serveur.');
+        openAuthModal(authMode, err.message || 'Erreur de connexion au serveur.');
       } finally {
         btn.disabled = false;
         setAuthMode(authMode);
@@ -672,7 +1159,7 @@
       localStorage.removeItem(STORAGE_TOKEN_KEY);
       localStorage.removeItem(STORAGE_USER_KEY);
       localStorage.removeItem(STORAGE_KEY_NAME);
-      showLoginScreen();
+      showLanding();
     }
 
     function esc(str) {
@@ -694,6 +1181,7 @@
     function showToast(msg, type = 'info') {
       const box = document.getElementById('statusToast');
       const inner = document.getElementById('statusToastInner');
+      if (!box || !inner) return;
       box.classList.remove('hidden');
       const styles = {
         info: 'bg-blue-500/10 border-blue-500/30 text-blue-200',
@@ -720,7 +1208,7 @@
         if (res.status === 401 || res.status === 403) {
           const errJson = await res.json().catch(() => ({}));
           logoutUser();
-          showLoginScreen(errJson.msg || 'Session ou clé invalide. Reconnecte-toi.');
+          openAuthModal('login', errJson.msg || 'Session ou clé invalide. Reconnecte-toi.');
           return;
         }
         const json = await res.json();
@@ -777,7 +1265,7 @@
             };
             renderAll();
             showToast(`Fichier JSON "${file.name}" importé avec succès.`, 'success');
-          } catch (err) {
+          } catch (_) {
             showToast('Fichier JSON invalide ou corrompu.', 'error');
           }
         } else {
@@ -1107,13 +1595,12 @@
     }
 
     (async function init() {
-      setupScannerLinks();
       switchTab('alerts');
       renderAll();
 
       const savedToken = getAuthToken();
       if (!savedToken) {
-        showLoginScreen();
+        showLanding();
         return;
       }
 
