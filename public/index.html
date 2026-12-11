@@ -46,306 +46,357 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
-  <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#080c17] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-6">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold tracking-tight text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/60">Staff Panel</span>
+          <h1 class="text-lg font-extrabold text-white tracking-tight">CONNEXION <span class="text-blue-500">STAFF</span></h1>
+          <p class="text-xs text-slate-400">Accès sécurisé au Panel Anti-Cheat FiveM</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="hidden px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Entre ton identifiant"
+                 class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
+          <div class="relative">
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
+                   class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
+              👁
+            </button>
           </div>
-          <p class="text-xs text-slate-400">Vérification Anti-Cheat FiveM &amp; Forensics Windows</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg overflow-hidden focus-within:border-blue-500 transition">
-          <span class="pl-3 text-xs text-slate-500 font-mono">#</span>
-          <input id="codeInput" type="text" maxlength="12" placeholder="CODE (ex: ABCD-1234)"
-                 class="bg-transparent px-2.5 py-1.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none w-36 sm:w-44" />
-          <button onclick="loadFromApi()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 transition cursor-pointer">
-            Charger
-          </button>
         </div>
 
-        <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition">
-          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-          </svg>
-          <span>Importer (.json / .txt)</span>
-          <input id="fileInput" type="file" accept=".json,.txt" class="hidden" onchange="handleFileImport(event)" />
-        </label>
-
-        <button onclick="exportReportTxt()" class="inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition cursor-pointer">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-          </svg>
-          <span>Exporter .TXT</span>
+        <button id="loginSubmitBtn" type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
+          Se connecter
         </button>
-      </div>
+      </form>
     </div>
-  </header>
-
-  <div id="statusToast" class="hidden max-w-7xl mx-auto w-full px-4 lg:px-8 mt-4">
-    <div id="statusToastInner" class="px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between"></div>
   </div>
 
-  <main class="flex-1 max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 space-y-6">
-    <section class="bg-card border border-slate-800/90 rounded-2xl p-5 lg:p-6 shadow-xl">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="flex items-start sm:items-center gap-4">
-          <div id="verdictBadge" class="px-4 py-2.5 rounded-xl font-extrabold text-base tracking-wide border shadow-sm shrink-0">
-            SUSPECT
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+            </svg>
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h1 id="pcTitle" class="text-xl sm:text-2xl font-bold text-white">DESKTOP-FIVEM99</h1>
-              <span id="userPill" class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Session : Joueur</span>
-              <span id="adminPill" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Admin : Oui</span>
-              <span id="demoPill" class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">Mode Démo</span>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
+              <span id="staffBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">Staff</span>
             </div>
-            <p id="sysSubtitle" class="text-xs sm:text-sm text-slate-400 mt-1">
-              Windows 11 Pro (22631) • Scan effectué le 11/12/2026 à 14:42 • Durée : 6 min 18 s
-            </p>
+            <p class="text-xs text-slate-400">Vérification Anti-Cheat FiveM &amp; Forensics Windows</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 shrink-0">
-          <div class="bg-red-500/10 border border-red-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statHigh" class="text-lg font-extrabold text-red-400">0</div>
-            <div class="text-[11px] font-medium text-red-300/80">Grave</div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg overflow-hidden focus-within:border-blue-500 transition">
+            <span class="pl-3 text-xs text-slate-500 font-mono">#</span>
+            <input id="codeInput" type="text" maxlength="12" placeholder="CODE (ex: ABCD-1234)"
+                   class="bg-transparent px-2.5 py-1.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none w-36 sm:w-44" />
+            <button onclick="loadFromApi()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 transition cursor-pointer">
+              Charger
+            </button>
           </div>
-          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statMed" class="text-lg font-extrabold text-amber-400">0</div>
-            <div class="text-[11px] font-medium text-amber-300/80">À vérifier</div>
-          </div>
-          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statLow" class="text-lg font-extrabold text-sky-400">0</div>
-            <div class="text-[11px] font-medium text-sky-300/80">Info</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-            <div id="statUp" class="text-lg font-bold text-slate-200">0m</div>
-            <div class="text-[11px] text-slate-400">Uptime</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-            <div id="statRan" class="text-lg font-bold text-slate-200">0</div>
-            <div class="text-[11px] text-slate-400">Lancés (7j)</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-            <div id="statDel" class="text-lg font-bold text-rose-300">0</div>
-            <div class="text-[11px] text-slate-400">Supprimés</div>
-          </div>
-        </div>
-      </div>
 
-      <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-          <span class="text-slate-500 block">Démarrage PC (Boot)</span>
-          <span id="metaBoot" class="font-mono text-slate-200 font-medium">-</span>
-        </div>
-        <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-          <span class="text-slate-500 block">Installation Windows</span>
-          <span id="metaInstall" class="font-mono text-slate-200 font-medium">-</span>
-        </div>
-        <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-          <span class="text-slate-500 block">UUID Carte Mère</span>
-          <span id="metaUuid" class="font-mono text-slate-200 font-medium truncate block">-</span>
-        </div>
-        <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-          <span class="text-slate-500 block">Note de session</span>
-          <span id="metaNote" class="text-slate-200 font-medium truncate block">Aucune anomalie de session</span>
-        </div>
-      </div>
-    </section>
-
-    <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-800">
-      <button onclick="switchTab('alerts')" id="tab-alerts" class="tab-btn active px-4 py-2.5 rounded-t-lg text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-        <span>Alertes</span>
-        <span id="badge-alerts" class="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">0</span>
-      </button>
-      <button onclick="switchTab('runs')" id="tab-runs" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-        <span>Chronologie</span>
-        <span id="badge-runs" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-      </button>
-      <button onclick="switchTab('deleted')" id="tab-deleted" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-        <span>Supprimés (USN)</span>
-        <span id="badge-deleted" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-      </button>
-      <button onclick="switchTab('pc')" id="tab-pc" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-        <span>PC, Comptes &amp; USB</span>
-        <span id="badge-pc" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-      </button>
-      <button onclick="switchTab('sites')" id="tab-sites" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-        <span>Sites &amp; DNS</span>
-        <span id="badge-sites" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-      </button>
-      <button onclick="switchTab('raw')" id="tab-raw" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-        <span>Rapport Brut (.txt)</span>
-      </button>
-    </nav>
-
-    <section id="panel-alerts" class="tab-panel space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setAlertFilter('ALL')" id="af-ALL" class="af-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Tout</button>
-          <button onclick="setAlertFilter('ELEVE')" id="af-ELEVE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Grave</button>
-          <button onclick="setAlertFilter('MOYEN')" id="af-MOYEN" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">À vérifier</button>
-          <button onclick="setAlertFilter('FAIBLE')" id="af-FAIBLE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Info</button>
-        </div>
-        <input id="alertSearch" oninput="renderAlerts()" type="text" placeholder="Filtrer par nom, raison, dossier..."
-               class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-      </div>
-      <div id="alertsContainer" class="space-y-2.5"></div>
-    </section>
-
-    <section id="panel-runs" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-            <input id="filterFivemOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-            <span>Pendant FiveM uniquement</span>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+            <span>Importer (.json / .txt)</span>
+            <input id="fileInput" type="file" accept=".json,.txt" class="hidden" onchange="handleFileImport(event)" />
           </label>
-          <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-            <input id="filterDeletedRunOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-            <span>Supprimés uniquement</span>
-          </label>
-          <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-            <input id="filterUnsignedOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-            <span>Non signés uniquement</span>
-          </label>
-        </div>
-        <input id="runSearch" oninput="renderRuns()" type="text" placeholder="Rechercher un .exe, chemin, source..."
-               class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-      </div>
 
-      <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-4">Date &amp; Heure</th>
-                <th class="py-3 px-4">Programme</th>
-                <th class="py-3 px-4">Emplacement</th>
-                <th class="py-3 px-4">Sources</th>
-                <th class="py-3 px-4">Indicateurs</th>
-              </tr>
-            </thead>
-            <tbody id="runsTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+          <button onclick="exportReportTxt()" class="inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            <span>Exporter .TXT</span>
+          </button>
 
-    <section id="panel-deleted" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs text-slate-400">Fichiers exécutables, DLL, scripts ou archives supprimés détectés dans le journal NTFS (USN).</p>
-        <input id="delSearch" oninput="renderDeleted()" type="text" placeholder="Rechercher un fichier supprimé..."
-               class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-      </div>
-      <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-4">Date suppression</th>
-                <th class="py-3 px-4">Nom du fichier</th>
-                <th class="py-3 px-4">Dossier d'origine</th>
-              </tr>
-            </thead>
-            <tbody id="delTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="panel-pc" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-            Comptes Steam &amp; Rockstar détectés
-          </h3>
-          <div id="accListContainer" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            Clés USB &amp; Disques virtuels / chiffrés
-          </h3>
-          <div id="usbListContainer" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Dernières sessions FiveM (Logs)
-          </h3>
-          <div id="fvSessionsContainer" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-            Empreintes Matérielles (HWID Hashes)
-          </h3>
-          <div id="hwContainer" class="text-xs font-mono space-y-2 text-slate-300"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="panel-sites" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs text-slate-400">Domaines et URLs suspects relevés dans le cache DNS et l'historique des navigateurs.</p>
-        <input id="siteSearch" oninput="renderSites()" type="text" placeholder="Filtrer par domaine ou navigateur..."
-               class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-      </div>
-      <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-4">Niveau</th>
-                <th class="py-3 px-4">URL / Domaine</th>
-                <th class="py-3 px-4">Source</th>
-              </tr>
-            </thead>
-            <tbody id="sitesTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="panel-raw" class="tab-panel hidden space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <span class="text-xs text-slate-400">Sortie complète générée par le scanner Windows</span>
-        <div class="flex items-center gap-2">
-          <input id="rawSearch" oninput="renderRaw()" type="text" placeholder="Rechercher dans le rapport..."
-                 class="bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-60" />
-          <button onclick="copyRawReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
-            Copier le texte
+          <button onclick="logoutStaff()" title="Déconnexion" class="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 transition cursor-pointer">
+            <span>Déconnexion</span>
           </button>
         </div>
       </div>
-      <pre id="rawReportBox" class="bg-[#050811] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto max-h-[650px] overflow-y-auto leading-relaxed whitespace-pre-wrap"></pre>
-    </section>
-  </main>
+    </header>
 
-  <footer class="border-t border-slate-800/80 py-4 px-4 lg:px-8 text-center text-xs text-slate-500">
-    Panel Anti-Cheat FiveM • Aucun indice n'est une preuve absolue à lui seul — toujours croiser les traces avant sanction.
-  </footer>
+    <div id="statusToast" class="hidden max-w-7xl mx-auto w-full px-4 lg:px-8 mt-4">
+      <div id="statusToastInner" class="px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between"></div>
+    </div>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 space-y-6">
+      <section class="bg-card border border-slate-800/90 rounded-2xl p-5 lg:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex items-start sm:items-center gap-4">
+            <div id="verdictBadge" class="px-4 py-2.5 rounded-xl font-extrabold text-base tracking-wide border shadow-sm shrink-0">
+              SUSPECT
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 id="pcTitle" class="text-xl sm:text-2xl font-bold text-white">DESKTOP-FIVEM99</h1>
+                <span id="userPill" class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Session : Joueur</span>
+                <span id="adminPill" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Admin : Oui</span>
+                <span id="demoPill" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">Mode Démo</span>
+              </div>
+              <p id="sysSubtitle" class="text-xs sm:text-sm text-slate-400 mt-1">
+                Windows 11 Pro (22631) • Scan effectué le 11/12/2026 à 14:42 • Durée : 6 min 18 s
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 shrink-0">
+            <div class="bg-red-500/10 border border-red-500/25 rounded-xl px-3 py-2 text-center">
+              <div id="statHigh" class="text-lg font-extrabold text-red-400">0</div>
+              <div class="text-[11px] font-medium text-red-300/80">Grave</div>
+            </div>
+            <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-center">
+              <div id="statMed" class="text-lg font-extrabold text-amber-400">0</div>
+              <div class="text-[11px] font-medium text-amber-300/80">À vérifier</div>
+            </div>
+            <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl px-3 py-2 text-center">
+              <div id="statLow" class="text-lg font-extrabold text-sky-400">0</div>
+              <div class="text-[11px] font-medium text-sky-300/80">Info</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
+              <div id="statUp" class="text-lg font-bold text-slate-200">0m</div>
+              <div class="text-[11px] text-slate-400">Uptime</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
+              <div id="statRan" class="text-lg font-bold text-slate-200">0</div>
+              <div class="text-[11px] text-slate-400">Lancés (7j)</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
+              <div id="statDel" class="text-lg font-bold text-rose-300">0</div>
+              <div class="text-[11px] text-slate-400">Supprimés</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
+            <span class="text-slate-500 block">Démarrage PC (Boot)</span>
+            <span id="metaBoot" class="font-mono text-slate-200 font-medium">-</span>
+          </div>
+          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
+            <span class="text-slate-500 block">Installation Windows</span>
+            <span id="metaInstall" class="font-mono text-slate-200 font-medium">-</span>
+          </div>
+          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
+            <span class="text-slate-500 block">UUID Carte Mère</span>
+            <span id="metaUuid" class="font-mono text-slate-200 font-medium truncate block">-</span>
+          </div>
+          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
+            <span class="text-slate-500 block">Note de session</span>
+            <span id="metaNote" class="text-slate-200 font-medium truncate block">Aucune anomalie de session</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-800">
+        <button onclick="switchTab('alerts')" id="tab-alerts" class="tab-btn active px-4 py-2.5 rounded-t-lg text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+          <span>Alertes</span>
+          <span id="badge-alerts" class="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">0</span>
+        </button>
+        <button onclick="switchTab('runs')" id="tab-runs" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
+          <span>Chronologie</span>
+          <span id="badge-runs" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button onclick="switchTab('deleted')" id="tab-deleted" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
+          <span>Supprimés (USN)</span>
+          <span id="badge-deleted" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button onclick="switchTab('pc')" id="tab-pc" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
+          <span>PC, Comptes &amp; USB</span>
+          <span id="badge-pc" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button onclick="switchTab('sites')" id="tab-sites" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
+          <span>Sites &amp; DNS</span>
+          <span id="badge-sites" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button onclick="switchTab('raw')" id="tab-raw" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
+          <span>Rapport Brut (.txt)</span>
+        </button>
+      </nav>
+
+      <section id="panel-alerts" class="tab-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setAlertFilter('ALL')" id="af-ALL" class="af-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Tout</button>
+            <button onclick="setAlertFilter('ELEVE')" id="af-ELEVE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Grave</button>
+            <button onclick="setAlertFilter('MOYEN')" id="af-MOYEN" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">À vérifier</button>
+            <button onclick="setAlertFilter('FAIBLE')" id="af-FAIBLE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Info</button>
+          </div>
+          <input id="alertSearch" oninput="renderAlerts()" type="text" placeholder="Filtrer par nom, raison, dossier..."
+                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
+        </div>
+        <div id="alertsContainer" class="space-y-2.5"></div>
+      </section>
+
+      <section id="panel-runs" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
+              <input id="filterFivemOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
+              <span>Pendant FiveM uniquement</span>
+            </label>
+            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
+              <input id="filterDeletedRunOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
+              <span>Supprimés uniquement</span>
+            </label>
+            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
+              <input id="filterUnsignedOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
+              <span>Non signés uniquement</span>
+            </label>
+          </div>
+          <input id="runSearch" oninput="renderRuns()" type="text" placeholder="Rechercher un .exe, chemin, source..."
+                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
+        </div>
+
+        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-4">Date &amp; Heure</th>
+                  <th class="py-3 px-4">Programme</th>
+                  <th class="py-3 px-4">Emplacement</th>
+                  <th class="py-3 px-4">Sources</th>
+                  <th class="py-3 px-4">Indicateurs</th>
+                </tr>
+              </thead>
+              <tbody id="runsTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-deleted" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Fichiers exécutables, DLL, scripts ou archives supprimés détectés dans le journal NTFS (USN).</p>
+          <input id="delSearch" oninput="renderDeleted()" type="text" placeholder="Rechercher un fichier supprimé..."
+                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
+        </div>
+        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-4">Date suppression</th>
+                  <th class="py-3 px-4">Nom du fichier</th>
+                  <th class="py-3 px-4">Dossier d'origine</th>
+                </tr>
+              </thead>
+              <tbody id="delTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-pc" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              Comptes Steam &amp; Rockstar détectés
+            </h3>
+            <div id="accListContainer" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Clés USB &amp; Disques virtuels / chiffrés
+            </h3>
+            <div id="usbListContainer" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Dernières sessions FiveM (Logs)
+            </h3>
+            <div id="fvSessionsContainer" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+              Empreintes Matérielles (HWID Hashes)
+            </h3>
+            <div id="hwContainer" class="text-xs font-mono space-y-2 text-slate-300"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-sites" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Domaines et URLs suspects relevés dans le cache DNS et l'historique des navigateurs.</p>
+          <input id="siteSearch" oninput="renderSites()" type="text" placeholder="Filtrer par domaine ou navigateur..."
+                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
+        </div>
+        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-3 px-4">Niveau</th>
+                  <th class="py-3 px-4">URL / Domaine</th>
+                  <th class="py-3 px-4">Source</th>
+                </tr>
+              </thead>
+              <tbody id="sitesTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-raw" class="tab-panel hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Sortie complète générée par le scanner Windows</span>
+          <div class="flex items-center gap-2">
+            <input id="rawSearch" oninput="renderRaw()" type="text" placeholder="Rechercher dans le rapport..."
+                   class="bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-60" />
+            <button onclick="copyRawReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
+              Copier le texte
+            </button>
+          </div>
+        </div>
+        <pre id="rawReportBox" class="bg-[#050811] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto max-h-[650px] overflow-y-auto leading-relaxed whitespace-pre-wrap"></pre>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-4 px-4 lg:px-8 text-center text-xs text-slate-500">
+      Panel Anti-Cheat FiveM • Aucun indice n'est une preuve absolue à lui seul — toujours croiser les traces avant sanction.
+    </footer>
+  </div>
 
   <script>
     const API_BASE = window.location.origin.startsWith('http') && !window.location.origin.includes('localhost')
       ? window.location.origin
       : 'https://scan-api-d2ij.onrender.com';
+
+    const STORAGE_TOKEN_KEY = 'scan_staff_token';
+    const STORAGE_USER_KEY = 'scan_staff_user';
 
     const DEMO_DATA = {
       isDemo: true,
@@ -410,100 +461,97 @@
             h: '',
             c: 'Nettoyage',
             dl: ''
-          },
-          {
-            l: 'MOYEN',
-            n: 'Cle USB Kingston DataTraveler',
-            o: '',
-            p: '',
-            r: 'cle USB retiree le 11/12 14:35, juste avant le scan',
-            h: '',
-            c: 'USB',
-            dl: ''
-          },
-          {
-            l: 'MOYEN',
-            n: 'Site skript.gg',
-            o: '',
-            p: '',
-            r: 'site de cheat (cache DNS : visite recemment)',
-            h: '',
-            c: 'Site',
-            dl: ''
-          },
-          {
-            l: 'FAIBLE',
-            n: 'ReShade_Setup.exe',
-            o: 'Telechargements',
-            p: 'C:\\Users\\Joueur\\Downloads\\ReShade_Setup.exe',
-            r: 'non signe, lance le 09/12 20:10',
-            h: '',
-            c: 'Programme',
-            dl: ''
           }
         ],
         runs: [
           { t: Date.now() - 15 * 60000, n: 'FiveM.exe', p: 'C:\\Users\\Joueur\\AppData\\Local\\FiveM\\FiveM.exe', s: 'Prefetch+BAM', d: false, u: false, f: true, l: '' },
-          { t: Date.now() - 27 * 60000, n: 'loader_x64.exe', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe', s: 'Prefetch+BAM+PCA', d: true, u: true, f: true, l: 'ELEVE' },
-          { t: Date.now() - 45 * 60000, n: 'Discord.exe', p: 'C:\\Users\\Joueur\\AppData\\Local\\Discord\\app-1.0.9168\\Discord.exe', s: 'Prefetch+SRUM', d: false, u: false, f: false, l: '' },
-          { t: Date.now() - 3 * 3600000, n: 'chrome.exe', p: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', s: 'Prefetch+UserAssist', d: false, u: false, f: false, l: '' },
-          { t: Date.now() - 26 * 3600000, n: 'ReShade_Setup.exe', p: 'C:\\Users\\Joueur\\Downloads\\ReShade_Setup.exe', s: 'Prefetch', d: false, u: true, f: false, l: 'FAIBLE' }
+          { t: Date.now() - 27 * 60000, n: 'loader_x64.exe', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe', s: 'Prefetch+BAM+PCA', d: true, u: true, f: true, l: 'ELEVE' }
         ],
         deleted: [
-          { t: Date.now() - 8 * 60000, n: 'loader_x64.exe', f: 'C:\\Users\\Joueur\\Downloads' },
-          { t: Date.now() - 8 * 60000, n: 'LOADER_X64.EXE-8F9A21C0.pf', f: 'C:\\Windows\\Prefetch' },
-          { t: Date.now() - 2 * 3600000, n: 'esp_config.json', f: 'C:\\Users\\Joueur\\AppData\\Local\\Temp' }
+          { t: Date.now() - 8 * 60000, n: 'loader_x64.exe', f: 'C:\\Users\\Joueur\\Downloads' }
         ],
-        usb: [
-          { n: 'Kingston DataTraveler 3.0 USB Device', a: Date.now() - 90 * 60000, r: Date.now() - 7 * 60000, p: false },
-          { n: 'SanDisk Cruzer Blade USB Device', a: Date.now() - 5 * 86400000, r: Date.now() - 5 * 86400000 + 600000, p: false }
-        ],
-        sites: [
-          { u: 'skript.gg', s: 'cache DNS : visite recemment', l: 'ELEVE' },
-          { u: 'https://skript.gg/panel/download', s: 'historique Chrome', l: 'ELEVE' },
-          { u: 'https://www.unknowncheats.me/forum/grand-theft-auto-v/', s: 'historique Chrome', l: 'ELEVE' }
-        ],
-        acc: [
-          { k: 'Steam', id: '76561198841209312', n: 'Kira_RP', t: Date.now() - 3600000 },
-          { k: 'Steam', id: '76561199102938475', n: 'SmurfAccount99', t: Date.now() - 4 * 86400000 },
-          { k: 'Rockstar', id: '49281736', n: 'Profil Social Club', t: Date.now() - 3600000 }
-        ],
-        fv: [
-          { s: Date.now() - 30 * 60000, e: Date.now() - 10 * 60000 },
-          { s: Date.now() - 24 * 3600000, e: Date.now() - 21 * 3600000 }
-        ],
-        hw: {
-          mg: 'a8f491c02b3d4e11',
-          uuid: '77c1092b84a1f02e',
-          bios: '19d84e2a001c4b9f',
-          board: '88e12c4d90a3b712',
-          disks: ['f10293a84b7c6d5e'],
-          macs: ['3c8a91b204d5e6f7']
-        }
+        usb: [],
+        sites: [],
+        acc: [],
+        fv: [],
+        hw: {}
       },
-      reportText: `########################################################################
-  SCAN ANTI-CHEAT FIVEM  -  PC DESKTOP-FIVEM99 (session Joueur)
-  11/12/2026 14:42  -  duree 6 min 18 s  -  admin : oui  -  PC allume depuis 142 min
-########################################################################
-
-  VERDICT : SUSPECT
-  2 grave(s)  |  3 a verifier  |  4 info(s)
-  48 programme(s) lance(s) en 7 jours dont 19 hier, 3 lance(s) puis supprime(s)
-
-  ---- GRAVE (2) --------------------------------------------------
-   - loader_x64.exe   [Telechargements]
-       contient le nom de cheat 'skript.gg', non signe, lance le 11/12 14:15 (2 fois), SUPPRIME ensuite
-       Telecharge depuis : https://cdn.discordapp.com/attachments/12093812/991823/loader_x64.exe
-       VirusTotal : https://www.virustotal.com/gui/file/9600B1DCB513130BD7428D6CF2F9841CC25304F7B0A9F0F1DFC7CD10823E39DD
-   - dinput8.dll   [AppData\\Local\\FiveM\\FiveM.app]
-       DLL piege a cote de FiveM (chargee toute seule dans le jeu), modifiee le 11/12 14:12
-       VirusTotal : https://www.virustotal.com/gui/file/62F174AAAE5B15FC57AB39FBD768D6912E6B2BFC2A8BA78AA9B44F2E1C39FDA9
-
-  (Données de démonstration — entre un code ou importe un rapport .json / .txt pour afficher un vrai scan)`
+      reportText: 'Données de démonstration — entre un code ou importe un rapport .json / .txt pour afficher un vrai scan.'
     };
 
     let currentScan = structuredClone(DEMO_DATA);
     let currentAlertFilter = 'ALL';
+
+    function getStaffToken() {
+      return localStorage.getItem(STORAGE_TOKEN_KEY) || '';
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function showLoginScreen(errorMsg = '') {
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      const errBox = document.getElementById('loginError');
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+      }
+    }
+
+    function showAppShell(username) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('staffBadge').textContent = `Staff : ${username || 'Admin'}`;
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Connexion...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/staff-login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.staffToken) {
+          throw new Error(data.error || 'Identifiants invalides.');
+        }
+
+        localStorage.setItem(STORAGE_TOKEN_KEY, data.staffToken);
+        localStorage.setItem(STORAGE_USER_KEY, data.username || username);
+        document.getElementById('loginPass').value = '';
+        showAppShell(data.username || username);
+
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('code');
+        if (urlCode) {
+          loadFromApi(urlCode);
+        }
+      } catch (err) {
+        showLoginScreen(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Se connecter';
+      }
+    }
+
+    function logoutStaff() {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_USER_KEY);
+      showLoginScreen();
+    }
 
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -544,7 +592,14 @@
       showToast(`Chargement du scan #${rawCode} depuis le serveur...`, 'info');
 
       try {
-        const res = await fetch(`${API_BASE}/api/scan?code=${encodeURIComponent(rawCode)}`);
+        const res = await fetch(`${API_BASE}/api/scan?code=${encodeURIComponent(rawCode)}`, {
+          headers: { 'x-staff-token': getStaffToken() }
+        });
+        if (res.status === 401) {
+          logoutStaff();
+          showLoginScreen('Ta session a expiré. Reconnecte-toi.');
+          return;
+        }
         const json = await res.json();
         if (!res.ok || !json.ok || !json.scan) {
           throw new Error(json.msg || 'Scan introuvable sur le serveur.');
@@ -929,13 +984,31 @@
       box.textContent = lines.length ? lines.join('\n') : `Aucune ligne contenant "${q}".`;
     }
 
-    (function init() {
+    (async function init() {
       switchTab('alerts');
       renderAll();
-      const params = new URLSearchParams(window.location.search);
-      const urlCode = params.get('code');
-      if (urlCode) {
-        loadFromApi(urlCode);
+
+      const savedToken = getStaffToken();
+      if (!savedToken) {
+        showLoginScreen();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/staff-verify`, {
+          headers: { 'x-staff-token': savedToken }
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        showAppShell(data.username || localStorage.getItem(STORAGE_USER_KEY) || 'Staff');
+
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('code');
+        if (urlCode) {
+          loadFromApi(urlCode);
+        }
+      } catch (_) {
+        logoutStaff();
       }
     })();
   </script>
