@@ -46,7 +46,6 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
-  <!-- ÉCRAN DE CONNEXION STAFF -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-[#080c17] flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-6">
       <div class="flex items-center gap-3">
@@ -89,7 +88,6 @@
     </div>
   </div>
 
-  <!-- CONTENU PRINCIPAL DU PANEL (MASQUÉ TANT QUE NON CONNECTÉ) -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
