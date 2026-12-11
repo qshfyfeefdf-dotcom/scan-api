@@ -252,26 +252,6 @@ app.post("/api/login", (req, res) => {
   });
 });
 
-// Permettre à un compte connecté de changer/mettre à jour sa clé
-app.post("/api/set-key", (req, res) => {
-  const token = String(req.headers["x-auth-token"] || "").trim();
-  const session = getValidSession(token);
-  if (!session) {
-    return res.status(401).json({ ok: false, error: "Session expirée." });
-  }
-
-  const keyCheck = isKeyValidForUser(req.body?.key, session.username);
-  if (!keyCheck.ok) {
-    return res.status(400).json({ ok: false, error: keyCheck.error });
-  }
-
-  session.user.key = keyCheck.key;
-  store.usedKeys[keyCheck.key] = session.username;
-  saveStore(store);
-
-  return res.status(200).json({ ok: true, key: keyCheck.key });
-});
-
 app.get("/api/verify", (req, res) => {
   const token = String(req.headers["x-auth-token"] || "").trim();
   const session = getValidSession(token);
