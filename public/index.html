@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Cheat FiveM - Panel de Vérification PC</title>
+  <title>SCAN PC — Anti-Cheat FiveM &amp; Forensics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -18,11 +18,10 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            bg: '#080c17',
-            card: '#0f1629',
-            cardHover: '#141d36',
-            border: '#1e293b',
-            accent: '#3b82f6',
+            bg: '#070b14',
+            card: '#0e1628',
+            cardHover: '#142038',
+            border: '#1e2b45',
           }
         }
       }
@@ -30,79 +29,150 @@
   </script>
   <style>
     body {
-      background-color: #080c17;
+      background-color: #070b14;
       color: #e2e8f0;
       font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 0%, rgba(99, 102, 241, 0.12), transparent 35%);
     }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #080c17; }
+    ::-webkit-scrollbar-track { background: #070b14; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
     .glass {
-      background: rgba(15, 22, 41, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(14, 22, 40, 0.82);
+      backdrop-filter: blur(14px);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#080c17] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold text-white tracking-tight">ACCÈS <span class="text-blue-500">PANEL</span></h1>
-          <p class="text-xs text-slate-400">Compte + Clé requis pour accéder au panel</p>
-        </div>
-      </div>
+  <!-- ÉCRAN CONNEXION / CRÉATION DE COMPTE + ACCÈS RAPIDE INSTALLATEUR -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#070b14]/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 my-auto">
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-        <button type="button" id="modeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
-          Connexion
-        </button>
-        <button type="button" id="modeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
-          Créer un compte
-        </button>
-      </div>
-
-      <div id="loginError" class="hidden px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
-
-      <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
-          <input id="authUser" type="text" required autocomplete="username" placeholder="Ex: monpseudo"
-                 class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
-          <div class="relative">
-            <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
-                   class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
-              👁
-            </button>
+      <!-- Colonne gauche : Présentation + Lien d'installation du scanner -->
+      <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Vérification FiveM &amp; Analyse Système</span>
           </div>
+
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-white tracking-tight">SCAN <span class="text-blue-500">PC</span></h2>
+              <p class="text-xs text-slate-400">Installation du scanner &amp; consultation des rapports</p>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Télécharge l'outil de scan pour analyser le poste, générer un code de session et transmettre le rapport directement vers le panel.
+          </p>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Installateur Scanner Windows</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">v2026</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <a id="scannerDownloadLink" href="#" target="_blank" rel="noopener"
+                 class="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                </svg>
+                <span>Télécharger le Scanner</span>
+              </a>
+              <button type="button" onclick="copyScannerLink()"
+                      class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3.5 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
+                <span>Copier le lien</span>
+              </button>
+            </div>
+
+            <div id="scannerUrlDisplay" class="text-[11px] font-mono text-slate-400 truncate bg-slate-900/90 px-3 py-2 rounded-lg border border-slate-800/80"></div>
+          </div>
+
+          <ol class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Télécharge le fichier du scanner et exécute-le en tant qu'<strong class="text-white">Administrateur</strong>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Si Windows affiche un avertissement SmartScreen, clique sur <strong class="text-white">Informations complémentaires → Exécuter quand même</strong>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Récupère le <strong class="text-white">code de scan</strong> généré à la fin puis charge-le dans le panel.</span>
+            </li>
+          </ol>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
-          <input id="authKey" type="text" required placeholder="Ex: TEST-KEY-2026"
-                 class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        <div id="authToast" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
+      </div>
+
+      <!-- Colonne droite : Connexion / Création de compte + Clé -->
+      <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-lg font-extrabold text-white tracking-tight">ACCÈS <span class="text-blue-500">PANEL</span></h1>
+            <p class="text-xs text-slate-400">Identifiant, mot de passe et clé requis</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">50 clés</span>
         </div>
 
-        <button id="authSubmitBtn" type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
-          Se connecter avec la clé
-        </button>
-      </form>
+        <div class="grid grid-cols-2 gap-2 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+          <button type="button" id="modeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+            Connexion
+          </button>
+          <button type="button" id="modeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+            Créer un compte
+          </button>
+        </div>
+
+        <div id="loginError" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
+            <input id="authUser" type="text" required autocomplete="username" placeholder="Ex: nkw"
+                   class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
+            <div class="relative">
+              <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
+                     class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
+                👁
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
+            <input id="authKey" type="text" required placeholder="Ex: SCAN-2026-K01"
+                   class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+          </div>
+
+          <button id="authSubmitBtn" type="submit"
+                  class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
+            Se connecter avec la clé
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
+  <!-- APPLICATION PRINCIPALE -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -113,7 +183,7 @@
             </svg>
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="font-extrabold tracking-tight text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
               <span id="userBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">Compte</span>
               <span id="keyBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Clé active</span>
@@ -122,7 +192,15 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="headerDownloadLink" href="#" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 text-xs font-semibold px-3 py-2 rounded-lg border border-blue-500/30 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            <span>Installer Scanner</span>
+          </a>
+
           <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg overflow-hidden focus-within:border-blue-500 transition">
             <span class="pl-3 text-xs text-slate-500 font-mono">#</span>
             <input id="codeInput" type="text" maxlength="12" placeholder="CODE (ex: ABCD-1234)"
@@ -136,18 +214,15 @@
             <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
             </svg>
-            <span>Importer (.json / .txt)</span>
+            <span>Importer</span>
             <input id="fileInput" type="file" accept=".json,.txt" class="hidden" onchange="handleFileImport(event)" />
           </label>
 
           <button onclick="exportReportTxt()" class="inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition cursor-pointer">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-            </svg>
             <span>Exporter .TXT</span>
           </button>
 
-          <button onclick="logoutUser()" title="Déconnexion" class="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 transition cursor-pointer">
+          <button onclick="logoutUser()" class="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 transition cursor-pointer">
             <span>Déconnexion</span>
           </button>
         </div>
@@ -167,7 +242,7 @@
             </div>
             <div>
               <div class="flex flex-wrap items-center gap-2.5">
-                <h1 id="pcTitle" class="text-xl sm:text-2xl font-bold text-white">DESKTOP-FIVEM99</h1>
+                <h2 id="pcTitle" class="text-xl sm:text-2xl font-bold text-white">DESKTOP-FIVEM99</h2>
                 <span id="userPill" class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">Session : Joueur</span>
                 <span id="adminPill" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Admin : Oui</span>
                 <span id="demoPill" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">Mode Démo</span>
@@ -411,6 +486,9 @@
       ? window.location.origin
       : 'https://scan-api-d2ij.onrender.com';
 
+    // Remplace ce lien par l'URL directe de téléchargement de ton scanner (.exe / .bat)
+    const SCANNER_DOWNLOAD_URL = 'https://example.com/ScannerFiveM.exe';
+
     const STORAGE_TOKEN_KEY = 'scan_user_token';
     const STORAGE_USER_KEY = 'scan_user_name';
     const STORAGE_KEY_NAME = 'scan_user_key';
@@ -475,6 +553,25 @@
 
     let currentScan = structuredClone(DEMO_DATA);
     let currentAlertFilter = 'ALL';
+
+    function setupScannerLinks() {
+      const a1 = document.getElementById('scannerDownloadLink');
+      const a2 = document.getElementById('headerDownloadLink');
+      const disp = document.getElementById('scannerUrlDisplay');
+      if (a1) a1.href = SCANNER_DOWNLOAD_URL;
+      if (a2) a2.href = SCANNER_DOWNLOAD_URL;
+      if (disp) disp.textContent = SCANNER_DOWNLOAD_URL;
+    }
+
+    function copyScannerLink() {
+      navigator.clipboard.writeText(SCANNER_DOWNLOAD_URL).catch(() => {});
+      const box = document.getElementById('authToast');
+      if (box) {
+        box.className = 'text-xs px-3 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+        box.textContent = 'Lien du scanner copié dans le presse-papiers.';
+        box.classList.remove('hidden');
+      }
+    }
 
     function setAuthMode(mode) {
       authMode = mode;
@@ -545,7 +642,7 @@
         try {
           data = JSON.parse(rawText);
         } catch (_) {
-          throw new Error(`Réponse serveur non-JSON (HTTP ${res.status}). Vérifie que le dernier déploiement Render est bien actif.`);
+          throw new Error(`Le serveur a renvoyé une réponse non-JSON (HTTP ${res.status}). Vérifie que le déploiement Render est terminé.`);
         }
 
         if (!res.ok || !data.ok || !data.token) {
@@ -564,7 +661,7 @@
           loadFromApi(urlCode);
         }
       } catch (err) {
-        showLoginScreen(err.message);
+        showLoginScreen(err.message || 'Erreur de connexion au serveur.');
       } finally {
         btn.disabled = false;
         setAuthMode(authMode);
@@ -1010,6 +1107,7 @@
     }
 
     (async function init() {
+      setupScannerLinks();
       switchTab('alerts');
       renderAll();
 
