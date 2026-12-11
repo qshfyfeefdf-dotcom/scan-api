@@ -47,7 +47,7 @@
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
   <div id="loginScreen" class="fixed inset-0 z-50 bg-[#080c17] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-6">
+    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-5">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -55,24 +55,33 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-extrabold text-white tracking-tight">CONNEXION <span class="text-blue-500">STAFF</span></h1>
-          <p class="text-xs text-slate-400">Accès sécurisé au Panel Anti-Cheat FiveM</p>
+          <h1 class="text-lg font-extrabold text-white tracking-tight">ACCÈS <span class="text-blue-500">PANEL</span></h1>
+          <p class="text-xs text-slate-400">Compte + Clé requis pour accéder au panel</p>
         </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="modeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+          Connexion
+        </button>
+        <button type="button" id="modeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+          Créer un compte
+        </button>
       </div>
 
       <div id="loginError" class="hidden px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 font-medium"></div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
-          <input id="loginUser" type="text" required autocomplete="username" placeholder="Entre ton identifiant"
+          <input id="authUser" type="text" required autocomplete="username" placeholder="Ex: monpseudo"
                  class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
           <div class="relative">
-            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
+            <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••••••"
                    class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
             <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
               👁
@@ -80,9 +89,15 @@
           </div>
         </div>
 
-        <button id="loginSubmitBtn" type="submit"
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
+          <input id="authKey" type="text" required placeholder="Ex: TEST-KEY-2026"
+                 class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        </div>
+
+        <button id="authSubmitBtn" type="submit"
                 class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition cursor-pointer">
-          Se connecter
+          Se connecter avec la clé
         </button>
       </form>
     </div>
@@ -100,7 +115,8 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold tracking-tight text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
-              <span id="staffBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">Staff</span>
+              <span id="userBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">Compte</span>
+              <span id="keyBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Clé active</span>
             </div>
             <p class="text-xs text-slate-400">Vérification Anti-Cheat FiveM &amp; Forensics Windows</p>
           </div>
@@ -131,7 +147,7 @@
             <span>Exporter .TXT</span>
           </button>
 
-          <button onclick="logoutStaff()" title="Déconnexion" class="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 transition cursor-pointer">
+          <button onclick="logoutUser()" title="Déconnexion" class="inline-flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 transition cursor-pointer">
             <span>Déconnexion</span>
           </button>
         </div>
@@ -395,8 +411,11 @@
       ? window.location.origin
       : 'https://scan-api-d2ij.onrender.com';
 
-    const STORAGE_TOKEN_KEY = 'scan_staff_token';
-    const STORAGE_USER_KEY = 'scan_staff_user';
+    const STORAGE_TOKEN_KEY = 'scan_user_token';
+    const STORAGE_USER_KEY = 'scan_user_name';
+    const STORAGE_KEY_NAME = 'scan_user_key';
+
+    let authMode = 'login';
 
     const DEMO_DATA = {
       isDemo: true,
@@ -441,35 +460,10 @@
             h: '9600B1DCB513130BD7428D6CF2F9841CC25304F7B0A9F0F1DFC7CD10823E39DD',
             c: 'Programme',
             dl: 'https://cdn.discordapp.com/attachments/12093812/991823/loader_x64.exe'
-          },
-          {
-            l: 'ELEVE',
-            n: 'dinput8.dll',
-            o: 'AppData\\Local\\FiveM\\FiveM.app',
-            p: 'C:\\Users\\Joueur\\AppData\\Local\\FiveM\\FiveM.app\\dinput8.dll',
-            r: 'DLL piege a cote de FiveM (chargee toute seule dans le jeu), modifiee le 11/12 14:12',
-            h: '62F174AAAE5B15FC57AB39FBD768D6912E6B2BFC2A8BA78AA9B44F2E1C39FDA9',
-            c: 'Injection',
-            dl: ''
-          },
-          {
-            l: 'MOYEN',
-            n: 'Service SysMain redemarre',
-            o: '',
-            p: '',
-            r: 'historique Prefetch : relance le 11/12 14:38 alors que le PC tourne depuis le 11/12 12:20 (efface sa memoire)',
-            h: '',
-            c: 'Nettoyage',
-            dl: ''
           }
         ],
-        runs: [
-          { t: Date.now() - 15 * 60000, n: 'FiveM.exe', p: 'C:\\Users\\Joueur\\AppData\\Local\\FiveM\\FiveM.exe', s: 'Prefetch+BAM', d: false, u: false, f: true, l: '' },
-          { t: Date.now() - 27 * 60000, n: 'loader_x64.exe', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe', s: 'Prefetch+BAM+PCA', d: true, u: true, f: true, l: 'ELEVE' }
-        ],
-        deleted: [
-          { t: Date.now() - 8 * 60000, n: 'loader_x64.exe', f: 'C:\\Users\\Joueur\\Downloads' }
-        ],
+        runs: [],
+        deleted: [],
         usb: [],
         sites: [],
         acc: [],
@@ -482,12 +476,30 @@
     let currentScan = structuredClone(DEMO_DATA);
     let currentAlertFilter = 'ALL';
 
-    function getStaffToken() {
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginBtn = document.getElementById('modeLoginBtn');
+      const regBtn = document.getElementById('modeRegisterBtn');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      document.getElementById('loginError').classList.add('hidden');
+
+      if (mode === 'register') {
+        regBtn.className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer';
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        submitBtn.textContent = 'Créer le compte et activer la clé';
+      } else {
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer';
+        regBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        submitBtn.textContent = 'Se connecter avec la clé';
+      }
+    }
+
+    function getAuthToken() {
       return localStorage.getItem(STORAGE_TOKEN_KEY) || '';
     }
 
     function togglePasswordVisibility() {
-      const inp = document.getElementById('loginPass');
+      const inp = document.getElementById('authPass');
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
@@ -503,36 +515,48 @@
       }
     }
 
-    function showAppShell(username) {
+    function showAppShell(username, key) {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      document.getElementById('staffBadge').textContent = `Staff : ${username || 'Admin'}`;
+      document.getElementById('userBadge').textContent = `Compte : ${username || 'Utilisateur'}`;
+      document.getElementById('keyBadge').textContent = `Clé : ${key || 'Active'}`;
     }
 
-    async function handleLogin(event) {
+    async function handleAuthSubmit(event) {
       event.preventDefault();
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const btn = document.getElementById('loginSubmitBtn');
+      const username = document.getElementById('authUser').value.trim();
+      const password = document.getElementById('authPass').value;
+      const key = document.getElementById('authKey').value.trim().toUpperCase();
+      const btn = document.getElementById('authSubmitBtn');
 
+      const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
       btn.disabled = true;
-      btn.textContent = 'Connexion...';
+      btn.textContent = 'Vérification...';
 
       try {
-        const res = await fetch(`${API_BASE}/api/staff-login`, {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify({ username, password, key })
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok || !data.staffToken) {
-          throw new Error(data.error || 'Identifiants invalides.');
+
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error(`Réponse serveur non-JSON (HTTP ${res.status}). Vérifie que le dernier déploiement Render est bien actif.`);
         }
 
-        localStorage.setItem(STORAGE_TOKEN_KEY, data.staffToken);
+        if (!res.ok || !data.ok || !data.token) {
+          throw new Error(data.error || 'Échec de validation.');
+        }
+
+        localStorage.setItem(STORAGE_TOKEN_KEY, data.token);
         localStorage.setItem(STORAGE_USER_KEY, data.username || username);
-        document.getElementById('loginPass').value = '';
-        showAppShell(data.username || username);
+        localStorage.setItem(STORAGE_KEY_NAME, data.key || key);
+        document.getElementById('authPass').value = '';
+        showAppShell(data.username || username, data.key || key);
 
         const params = new URLSearchParams(window.location.search);
         const urlCode = params.get('code');
@@ -543,13 +567,14 @@
         showLoginScreen(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Se connecter';
+        setAuthMode(authMode);
       }
     }
 
-    function logoutStaff() {
+    function logoutUser() {
       localStorage.removeItem(STORAGE_TOKEN_KEY);
       localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_KEY_NAME);
       showLoginScreen();
     }
 
@@ -593,11 +618,12 @@
 
       try {
         const res = await fetch(`${API_BASE}/api/scan?code=${encodeURIComponent(rawCode)}`, {
-          headers: { 'x-staff-token': getStaffToken() }
+          headers: { 'x-auth-token': getAuthToken() }
         });
-        if (res.status === 401) {
-          logoutStaff();
-          showLoginScreen('Ta session a expiré. Reconnecte-toi.');
+        if (res.status === 401 || res.status === 403) {
+          const errJson = await res.json().catch(() => ({}));
+          logoutUser();
+          showLoginScreen(errJson.msg || 'Session ou clé invalide. Reconnecte-toi.');
           return;
         }
         const json = await res.json();
@@ -893,7 +919,6 @@
 
     function renderPcTab() {
       const d = currentScan.data || {};
-
       const accBox = document.getElementById('accListContainer');
       const accs = d.acc || [];
       accBox.innerHTML = accs.length ? accs.map(a => `
@@ -988,19 +1013,22 @@
       switchTab('alerts');
       renderAll();
 
-      const savedToken = getStaffToken();
+      const savedToken = getAuthToken();
       if (!savedToken) {
         showLoginScreen();
         return;
       }
 
       try {
-        const res = await fetch(`${API_BASE}/api/staff-verify`, {
-          headers: { 'x-staff-token': savedToken }
+        const res = await fetch(`${API_BASE}/api/verify`, {
+          headers: { 'x-auth-token': savedToken }
         });
         if (!res.ok) throw new Error();
         const data = await res.json();
-        showAppShell(data.username || localStorage.getItem(STORAGE_USER_KEY) || 'Staff');
+        showAppShell(
+          data.username || localStorage.getItem(STORAGE_USER_KEY) || 'Compte',
+          data.key || localStorage.getItem(STORAGE_KEY_NAME) || 'Active'
+        );
 
         const params = new URLSearchParams(window.location.search);
         const urlCode = params.get('code');
@@ -1008,7 +1036,7 @@
           loadFromApi(urlCode);
         }
       } catch (_) {
-        logoutStaff();
+        logoutUser();
       }
     })();
   </script>
