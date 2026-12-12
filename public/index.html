@@ -76,7 +76,7 @@
 
         <div class="flex items-center gap-3">
           <button onclick="openAuthModal('register')" class="hidden sm:inline-flex items-center text-xs sm:text-sm font-semibold text-slate-300 hover:text-white px-3.5 py-2 rounded-xl border border-slate-700/80 hover:border-slate-600 transition cursor-pointer">
-            Activer une clé
+            Créer un compte / Clé
           </button>
           <button onclick="openAuthModal('login')" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-blue-600/25 transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -334,7 +334,7 @@
   </div>
 
   <!-- =======================================================================
-       2. ÉCRAN LOGIN (TÉLÉCHARGEMENT VERROUILLÉ AVANT CONNEXION)
+       2. ÉCRAN LOGIN / CRÉER UN COMPTE (TÉLÉCHARGEMENT VERROUILLÉ AVANT CONNEXION)
        ======================================================================= -->
   <div id="loginScreen" class="hidden fixed inset-0 z-50 bg-[#060a14]/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
     <div class="w-full max-w-4xl space-y-4 my-auto">
@@ -342,7 +342,7 @@
         <button type="button" onclick="showLanding()" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl transition cursor-pointer">
           <span>← Retour à l'accueil &amp; aux prix</span>
         </button>
-        <span class="text-xs font-mono text-slate-400">Espace Login Staff</span>
+        <span class="text-xs font-mono text-slate-400">Espace Login &amp; Création de Compte</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -350,7 +350,7 @@
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
               <span>🔒</span>
-              <span>Installation verrouillée avant achat</span>
+              <span>Installation verrouillée avant connexion</span>
             </div>
 
             <div class="flex items-center gap-3.5">
@@ -366,7 +366,7 @@
             </div>
 
             <p class="text-sm text-slate-300 leading-relaxed">
-              Vous ne pouvez pas installer le scanner avant d'avoir acheté et activé une clé. Payez par PayPal sur la page d'accueil pour recevoir votre clé instantanément, puis connectez-vous à droite.
+              Vous ne pouvez pas installer le scanner avant d'avoir créé un compte avec une clé valide et ouvert une session UUID.
             </p>
 
             <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -374,6 +374,11 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">ScanPC_FiveM.bat</span>
                 <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30">Verrouillé</span>
               </div>
+
+              <button type="button" onclick="fillDemoKey()"
+                      class="w-full inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-blue-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-blue-500/30 transition cursor-pointer">
+                <span>Remplir une clé valide (SCAN-TEST-2026-DEMO)</span>
+              </button>
 
               <button type="button" onclick="showLanding()"
                       class="w-full inline-flex items-center justify-center gap-2 bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl transition cursor-pointer">
@@ -388,8 +393,8 @@
         <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-lg font-extrabold text-white tracking-tight">LOGIN <span class="text-blue-500">STAFF</span></h1>
-              <p class="text-xs text-slate-400">Identifiant, mot de passe et clé requis</p>
+              <h1 class="text-lg font-extrabold text-white tracking-tight">ESPACE <span class="text-blue-500">COMPTE</span></h1>
+              <p class="text-xs text-slate-400">Créer un compte ou se connecter avec une clé</p>
             </div>
             <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">UUID Actif</span>
           </div>
@@ -425,7 +430,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
-              <input id="authKey" type="text" required placeholder="Ex: PRO-XXXX-XXXX-XXXX"
+              <input id="authKey" type="text" required placeholder="Ex: SCAN-TEST-2026-DEMO"
                      class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
             </div>
 
@@ -515,35 +520,8 @@
                 <span id="demoPill" class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">Mode Démo</span>
               </div>
               <p id="sysSubtitle" class="text-xs sm:text-sm text-slate-400 mt-1">
-                Windows 11 Pro (22631) • Scan effectué le 11/12/2026 à 14:42 • Durée : 6 min 18 s
+                Windows 11 Pro (22631) • Scan effectué le 12/12/2026 à 10:56 • Durée : 6 min 18 s
               </p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 shrink-0">
-            <div class="bg-red-500/10 border border-red-500/25 rounded-xl px-3 py-2 text-center">
-              <div id="statHigh" class="text-lg font-extrabold text-red-400">0</div>
-              <div class="text-[11px] font-medium text-red-300/80">Grave</div>
-            </div>
-            <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-center">
-              <div id="statMed" class="text-lg font-extrabold text-amber-400">0</div>
-              <div class="text-[11px] font-medium text-amber-300/80">À vérifier</div>
-            </div>
-            <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl px-3 py-2 text-center">
-              <div id="statLow" class="text-lg font-extrabold text-sky-400">0</div>
-              <div class="text-[11px] font-medium text-sky-300/80">Info</div>
-            </div>
-            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-              <div id="statUp" class="text-lg font-bold text-slate-200">0m</div>
-              <div class="text-[11px] text-slate-400">Uptime</div>
-            </div>
-            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-              <div id="statRan" class="text-lg font-bold text-slate-200">0</div>
-              <div class="text-[11px] text-slate-400">Lancés (7j)</div>
-            </div>
-            <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl px-3 py-2 text-center">
-              <div id="statDel" class="text-lg font-bold text-rose-300">0</div>
-              <div class="text-[11px] text-slate-400">Supprimés</div>
             </div>
           </div>
         </div>
@@ -554,105 +532,13 @@
           <span>Alertes</span>
           <span id="badge-alerts" class="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">0</span>
         </button>
-        <button onclick="switchTab('runs')" id="tab-runs" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-          <span>Chronologie</span>
-          <span id="badge-runs" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-        <button onclick="switchTab('deleted')" id="tab-deleted" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-          <span>Supprimés (USN)</span>
-          <span id="badge-deleted" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-        <button onclick="switchTab('pc')" id="tab-pc" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-          <span>PC, Comptes &amp; USB</span>
-          <span id="badge-pc" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-        <button onclick="switchTab('sites')" id="tab-sites" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
-          <span>Sites &amp; DNS</span>
-          <span id="badge-sites" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
         <button onclick="switchTab('raw')" id="tab-raw" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-2 cursor-pointer">
           <span>Rapport Brut (.txt)</span>
         </button>
       </nav>
 
       <section id="panel-alerts" class="tab-panel space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="setAlertFilter('ALL')" id="af-ALL" class="af-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Tout</button>
-            <button onclick="setAlertFilter('ELEVE')" id="af-ELEVE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Grave</button>
-            <button onclick="setAlertFilter('MOYEN')" id="af-MOYEN" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">À vérifier</button>
-            <button onclick="setAlertFilter('FAIBLE')" id="af-FAIBLE" class="af-btn bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Info</button>
-          </div>
-          <input id="alertSearch" oninput="renderAlerts()" type="text" placeholder="Filtrer par nom, raison, dossier..."
-                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-        </div>
         <div id="alertsContainer" class="space-y-2.5"></div>
-      </section>
-
-      <section id="panel-runs" class="tab-panel hidden space-y-4">
-        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">Date &amp; Heure</th>
-                  <th class="py-3 px-4">Programme</th>
-                  <th class="py-3 px-4">Emplacement</th>
-                  <th class="py-3 px-4">Sources</th>
-                  <th class="py-3 px-4">Indicateurs</th>
-                </tr>
-              </thead>
-              <tbody id="runsTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="panel-deleted" class="tab-panel hidden space-y-4">
-        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">Date suppression</th>
-                  <th class="py-3 px-4">Nom du fichier</th>
-                  <th class="py-3 px-4">Dossier d'origine</th>
-                </tr>
-              </thead>
-              <tbody id="delTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="panel-pc" class="tab-panel hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white">Comptes Steam &amp; Rockstar détectés</h3>
-            <div id="accListContainer" class="space-y-2"></div>
-          </div>
-          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white">Clés USB &amp; Disques virtuels</h3>
-            <div id="usbListContainer" class="space-y-2"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="panel-sites" class="tab-panel hidden space-y-4">
-        <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">Niveau</th>
-                  <th class="py-3 px-4">URL / Domaine</th>
-                  <th class="py-3 px-4">Source</th>
-                </tr>
-              </thead>
-              <tbody id="sitesTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
 
       <section id="panel-raw" class="tab-panel hidden space-y-3">
@@ -735,6 +621,17 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
       if (!id) return;
       navigator.clipboard.writeText(id);
       showToast(`UUID de session copié : ${id}`, 'success');
+    }
+
+    function fillDemoKey() {
+      setAuthMode('register');
+      document.getElementById('authKey').value = 'SCAN-TEST-2026-DEMO';
+      if (!document.getElementById('authUser').value) {
+        document.getElementById('authUser').value = 'staff_demo';
+      }
+      if (!document.getElementById('authPass').value) {
+        document.getElementById('authPass').value = '123456';
+      }
     }
 
     async function loadPaypalSdk() {
@@ -853,25 +750,21 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
       isDemo: true,
       code: 'DEMO-2026',
       verdict: 'SUSPECT',
-      counts: { high: 1, med: 0, low: 0 },
-      meta: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', dur: '6 min 18 s', admin: true, upMin: 142, ran7: 48, del: 3 },
       data: {
-        info: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', win: 'Microsoft Windows 11 Pro (22631)', admin: true, up: 142, dur: '6 min 18 s', ran7: 48, del: 3, start: Date.now() - 300000 },
-        alerts: [{ l: 'ELEVE', n: 'loader_x64.exe', o: 'Telechargements', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe', r: 'Exemple de détection en mode démo.', c: 'Programme' }],
-        runs: [], deleted: [], usb: [], sites: [], acc: [], fv: [], hw: {}
+        info: { pc: 'DESKTOP-FIVEM99' },
+        alerts: [{ l: 'ELEVE', n: 'loader_x64.exe', r: 'Exemple de détection en mode démo.' }]
       },
       reportText: 'Données de démonstration — entre un code ou importe un rapport .json / .txt pour afficher un vrai scan.'
     };
 
     let currentScan = structuredClone(DEMO_DATA);
-    let currentAlertFilter = 'ALL';
 
     function downloadScannerFile() {
       const token = getAuthToken();
       const sessionUuid = getSessionUuid();
       const isLoggedIn = Boolean(token && sessionUuid) && !document.getElementById('appShell')?.classList.contains('hidden');
       if (!isLoggedIn) {
-        openAuthModal('login', 'Achat et connexion avec une clé valide requis pour installer le scanner.');
+        openAuthModal('login', 'Connexion avec une clé valide requise pour installer le scanner.');
         return;
       }
 
@@ -943,13 +836,14 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
       document.getElementById('userBadge').textContent = `Compte : ${username || 'Utilisateur'}`;
       document.getElementById('keyBadge').textContent = `Clé : ${key || 'Active'}`;
       document.getElementById('uuidBadge').textContent = `UUID : ${(sessionUuid || getSessionUuid()).slice(0, 8)}...`;
+      renderAll();
     }
 
     async function handleAuthSubmit(event) {
       event.preventDefault();
-      const username = document.getElementById('authUser').value.trim();
+      const username = document.getElementById('authUser').value.trim().toLowerCase();
       const password = document.getElementById('authPass').value;
-      const key = document.getElementById('authKey').value.trim().toUpperCase();
+      const key = document.getElementById('authKey').value.trim().toUpperCase().replace(/\s+/g, '');
       const clientUuid = getClientUuid();
       const btn = document.getElementById('authSubmitBtn');
 
@@ -979,6 +873,7 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
         localStorage.setItem(STORAGE_KEY_NAME, data.key || key);
         document.getElementById('authPass').value = '';
         showAppShell(data.username || username, data.key || key, sessionUuid);
+        showToast('Compte vérifié et session UUID ouverte.', 'success');
       } catch (err) {
         openAuthModal(authMode, err.message || 'Erreur de connexion au serveur.');
       } finally {
@@ -1050,10 +945,10 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
         const content = String(e.target.result || '');
         if (file.name.toLowerCase().endsWith('.json')) {
           const parsed = JSON.parse(content);
-          currentScan = { isDemo: false, code: 'LOCAL-JSON', verdict: 'IMPORTÉ', counts: { high: 0, med: 0, low: 0 }, meta: parsed.info || {}, data: parsed, reportText: JSON.stringify(parsed, null, 2) };
+          currentScan = { isDemo: false, code: 'LOCAL-JSON', verdict: 'IMPORTÉ', data: parsed, reportText: JSON.stringify(parsed, null, 2) };
           renderAll();
         } else {
-          currentScan = { isDemo: false, code: 'LOCAL-TXT', verdict: 'RAPPORT TXT', counts: { high: 0, med: 0, low: 0 }, meta: { pc: file.name }, data: {}, reportText: content };
+          currentScan = { isDemo: false, code: 'LOCAL-TXT', verdict: 'RAPPORT TXT', data: {}, reportText: content };
           renderAll();
           switchTab('raw');
         }
@@ -1077,27 +972,18 @@ Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
       document.getElementById(`tab-${tabId}`).classList.add('active', 'bg-slate-800/90', 'text-white', 'border-b-2', 'border-blue-500');
     }
 
-    function setAlertFilter(lvl) {
-      currentAlertFilter = lvl;
-      renderAlerts();
-    }
-
     function renderAll() {
       const d = currentScan.data || {};
       const info = d.info || {};
       document.getElementById('verdictBadge').textContent = currentScan.verdict || 'RAS';
       document.getElementById('pcTitle').textContent = info.pc || 'PC';
       document.getElementById('demoPill').classList.toggle('hidden', !currentScan.isDemo);
-      renderAlerts();
-      document.getElementById('rawReportBox').textContent = currentScan.reportText || '';
-    }
-
-    function renderAlerts() {
-      const container = document.getElementById('alertsContainer');
-      const alerts = (currentScan.data?.alerts || []).filter(a => currentAlertFilter === 'ALL' || a.l === currentAlertFilter);
-      container.innerHTML = alerts.length
+      const alerts = d.alerts || [];
+      document.getElementById('badge-alerts').textContent = String(alerts.length);
+      document.getElementById('alertsContainer').innerHTML = alerts.length
         ? alerts.map(a => `<div class="bg-card border border-slate-800 rounded-xl p-4"><div class="font-bold text-white font-mono">${esc(a.n)}</div><p class="text-xs text-slate-300 mt-1">${esc(a.r)}</p></div>`).join('')
         : `<div class="bg-card border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">Aucune alerte.</div>`;
+      document.getElementById('rawReportBox').textContent = currentScan.reportText || '';
     }
 
     (async function init() {
