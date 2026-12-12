@@ -49,10 +49,9 @@
 <body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
   <!-- =======================================================================
-       1. PAGE D'ACCUEIL (VITRINE + TARIFS + BOUTON LOGIN EN HAUT)
+       1. PAGE D'ACCUEIL (VITRINE + TARIFS PAYPAL + BOUTON LOGIN EN HAUT)
        ======================================================================= -->
   <div id="landingScreen" class="min-h-screen flex flex-col">
-    <!-- Barre du haut avec bouton Login -->
     <header class="sticky top-0 z-40 glass border-b border-slate-800/80 px-4 lg:px-10 py-4">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <a href="#" onclick="showLanding(); return false;" class="flex items-center gap-3">
@@ -71,7 +70,7 @@
 
         <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
           <a href="#features" class="hover:text-white transition">Fonctionnalités</a>
-          <a href="#pricing" class="hover:text-white transition">Tarifs</a>
+          <a href="#pricing" class="hover:text-white transition">Tarifs PayPal</a>
           <a href="#faq" class="hover:text-white transition">Fonctionnement</a>
         </nav>
 
@@ -95,7 +94,7 @@
         <div class="lg:col-span-7 space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Détection Anti-Cheat FiveM • Analyse complète Windows 10/11</span>
+            <span>Paiement PayPal sécurisé • Livraison instantanée de votre clé</span>
           </div>
 
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08]">
@@ -103,36 +102,20 @@
           </h1>
 
           <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            SCAN PC analyse les traces système Windows (Prefetch, BAM, Amcache, SRUM, Journal USN, mémoire des services, injections DLL, spoofers, clés USB) et envoie un rapport clair directement sur votre panel staff.
+            SCAN PC analyse les traces système Windows (Prefetch, BAM, Amcache, SRUM, Journal USN, mémoire des services, injections DLL, spoofers, clés USB). Achetez votre licence par PayPal et recevez votre clé immédiatement à l'écran.
           </p>
 
           <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <a href="#pricing" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition">
-              <span>Voir les prix du scanner</span>
+              <span>Acheter par PayPal</span>
               <span>→</span>
             </a>
             <button onclick="openAuthModal('login')" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm px-6 py-3.5 rounded-xl border border-slate-700/80 transition cursor-pointer">
               <span>Login Staff</span>
             </button>
           </div>
-
-          <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg">
-            <div>
-              <div class="text-2xl font-extrabold text-white">20+</div>
-              <div class="text-xs text-slate-400">Sources forensics analysées</div>
-            </div>
-            <div>
-              <div class="text-2xl font-extrabold text-blue-400">100%</div>
-              <div class="text-xs text-slate-400">Lecture seule (sans modification)</div>
-            </div>
-            <div>
-              <div class="text-2xl font-extrabold text-emerald-400">5-10 min</div>
-              <div class="text-xs text-slate-400">Rapport envoyé au panel</div>
-            </div>
-          </div>
         </div>
 
-        <!-- Aperçu carte visuelle -->
         <div class="lg:col-span-5">
           <div class="bg-card border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
@@ -164,17 +147,11 @@
 
               <div class="bg-slate-900/80 border-l-4 border-l-emerald-500 border border-slate-800 rounded-lg p-3">
                 <div class="flex items-center justify-between font-mono font-bold text-white">
-                  <span>Empreintes HWID &amp; Comptes</span>
-                  <span class="text-emerald-400 text-[10px]">EXTRAIT</span>
+                  <span>Empreintes HWID &amp; UUID</span>
+                  <span class="text-emerald-400 text-[10px]">TRAÇABILITÉ</span>
                 </div>
-                <p class="text-slate-400 mt-1">Steam, Rockstar Social Club, sessions FiveM et périphériques USB listés.</p>
+                <p class="text-slate-400 mt-1">Clé liée automatiquement à votre compte et à votre session UUID unique.</p>
               </div>
-            </div>
-
-            <div class="pt-2">
-              <a href="#pricing" class="block text-center w-full py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 border border-blue-500/30 text-xs font-bold transition">
-                Choisir une offre &amp; obtenir une clé →
-              </a>
             </div>
           </div>
         </div>
@@ -209,16 +186,15 @@
       </div>
     </section>
 
-    <!-- Grille des Prix -->
+    <!-- Grille des Prix avec Paiement PayPal -->
     <section id="pricing" class="max-w-7xl mx-auto w-full px-4 lg:px-10 py-16 border-t border-slate-800/70">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/25">Tarifs &amp; Licences</span>
-        <h2 class="text-3xl sm:text-4xl font-black text-white mt-3">Choisissez votre accès Scanner</h2>
-        <p class="text-sm text-slate-400 mt-2">Le téléchargement du scanner est débloqué uniquement après achat et activation d'une clé valide.</p>
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/25">Paiement PayPal Automatique</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-3">Choisissez votre offre</h2>
+        <p class="text-sm text-slate-400 mt-2">Payez par PayPal : dès que le paiement est validé, votre clé s'affiche immédiatement et vous pouvez créer votre compte.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        <!-- Offre 1 -->
         <div class="bg-card border border-slate-800 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
@@ -231,18 +207,17 @@
             </div>
             <p class="text-xs text-slate-400">Idéal pour un petit staff ou un serveur en ouverture.</p>
             <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
-              <li>✓ 1 clé d'accès panel + téléchargement scanner</li>
+              <li>✓ 1 clé d'accès générée immédiatement après paiement</li>
+              <li>✓ Téléchargement du scanner officiel (.bat)</li>
               <li>✓ Scans complets Windows 10 &amp; 11</li>
-              <li>✓ Chronologie 7 jours &amp; alertes classées</li>
               <li>✓ Export rapport `.txt` &amp; lien VirusTotal</li>
             </ul>
           </div>
-          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
-            J'ai une clé — Activer
+          <button onclick="openPaypalCheckout('starter')" class="w-full py-3 rounded-xl bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs shadow-lg shadow-[#0070ba]/25 transition cursor-pointer flex items-center justify-center gap-2">
+            <span>Payer 9,99€ avec PayPal</span>
           </button>
         </div>
 
-        <!-- Offre 2 (Populaire) -->
         <div class="bg-gradient-to-b from-[#111d38] to-card border-2 border-blue-500 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6 shadow-2xl shadow-blue-600/15 relative">
           <div class="absolute -top-3.5 right-6 px-3 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
             Populaire
@@ -258,19 +233,18 @@
             </div>
             <p class="text-xs text-slate-300">Pour les équipes de modération actives avec vérifications quotidiennes.</p>
             <ul class="space-y-2.5 text-xs text-slate-200 pt-2 border-t border-slate-800">
-              <li>✓ Jusqu'à 5 clés d'accès pour votre staff</li>
+              <li>✓ Clé d'accès instantanée après paiement PayPal</li>
               <li>✓ Téléchargement direct du scanner officiel</li>
               <li>✓ Analyse USN, Prefetch, Amcache, SRUM, DPS</li>
               <li>✓ Détection spoofers, DMA, macros &amp; comptes</li>
               <li>✓ Support prioritaire Discord</li>
             </ul>
           </div>
-          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/25 transition cursor-pointer">
-            Activer mon accès Serveur RP
+          <button onclick="openPaypalCheckout('pro')" class="w-full py-3 rounded-xl bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs shadow-lg shadow-[#0070ba]/30 transition cursor-pointer flex items-center justify-center gap-2">
+            <span>Payer 24,99€ avec PayPal</span>
           </button>
         </div>
 
-        <!-- Offre 3 -->
         <div class="bg-card border border-slate-800 rounded-2xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
@@ -283,44 +257,80 @@
             </div>
             <p class="text-xs text-slate-400">Accès permanent avec toutes les mises à jour de signatures.</p>
             <ul class="space-y-2.5 text-xs text-slate-300 pt-2 border-t border-slate-800">
-              <li>✓ Accès illimité à vie au panel &amp; au scanner</li>
+              <li>✓ Clé Lifetime délivrée automatiquement</li>
               <li>✓ Mises à jour automatiques des détections</li>
               <li>✓ Historique complet des rapports par code</li>
               <li>✓ Idéal gros serveurs &amp; multi-projets</li>
             </ul>
           </div>
-          <button onclick="openAuthModal('register')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
-            Activer une clé Lifetime
+          <button onclick="openPaypalCheckout('lifetime')" class="w-full py-3 rounded-xl bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs shadow-lg shadow-[#0070ba]/25 transition cursor-pointer flex items-center justify-center gap-2">
+            <span>Payer 49,99€ avec PayPal</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- FAQ / Fonctionnement -->
+    <!-- FAQ -->
     <section id="faq" class="max-w-5xl mx-auto w-full px-4 lg:px-10 py-14 border-t border-slate-800/70">
       <h2 class="text-2xl font-extrabold text-white text-center mb-8">Comment ça fonctionne ?</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
         <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
           <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">1</div>
-          <h3 class="text-white font-bold text-sm">Achat &amp; Clé d'accès</h3>
-          <p class="text-slate-400 leading-relaxed">Obtenez une clé selon l'offre choisie puis cliquez sur <strong class="text-white">Login</strong> en haut à droite.</p>
+          <h3 class="text-white font-bold text-sm">Paiement PayPal</h3>
+          <p class="text-slate-400 leading-relaxed">Choisissez votre offre et réglez directement via le bouton officiel <strong class="text-white">PayPal</strong>.</p>
         </div>
         <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
           <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">2</div>
-          <h3 class="text-white font-bold text-sm">Déblocage du Scanner</h3>
-          <p class="text-slate-400 leading-relaxed">Une fois connecté avec votre clé valide, le téléchargement de <strong class="text-white">ScanPC_FiveM.bat</strong> se débloque dans le panel.</p>
+          <h3 class="text-white font-bold text-sm">Réception de la Clé</h3>
+          <p class="text-slate-400 leading-relaxed">Votre clé unique est générée par le serveur et pré-remplie automatiquement dans le formulaire d'inscription.</p>
         </div>
         <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-2">
           <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-300 font-bold flex items-center justify-center">3</div>
-          <h3 class="text-white font-bold text-sm">Analyse &amp; Verdict</h3>
-          <p class="text-slate-400 leading-relaxed">Lancez le scan avec le code à 8 caractères : le rapport s'affiche automatiquement sur votre panel staff.</p>
+          <h3 class="text-white font-bold text-sm">Téléchargement &amp; Scan</h3>
+          <p class="text-slate-400 leading-relaxed">Une fois connecté avec votre compte et votre clé, le bouton <strong class="text-white">Installer Scanner (.bat)</strong> est débloqué.</p>
         </div>
       </div>
     </section>
 
     <footer class="border-t border-slate-800/80 py-6 px-4 lg:px-10 text-center text-xs text-slate-500 mt-auto">
-      SCAN PC • Outil d'aide à la vérification FiveM — Toujours croiser plusieurs indices avant toute sanction.
+      SCAN PC • Outil d'aide à la vérification FiveM — Paiements sécurisés par PayPal.
     </footer>
+  </div>
+
+  <!-- =======================================================================
+       MODALE DE PAIEMENT PAYPAL + RÉCEPTION INSTANTANÉE DE LA CLÉ
+       ======================================================================= -->
+  <div id="paypalModal" class="hidden fixed inset-0 z-50 bg-[#060a14]/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Paiement PayPal</h3>
+          <p id="paypalPlanLabel" class="text-xs text-slate-400">Offre sélectionnée</p>
+        </div>
+        <button type="button" onclick="closePaypalModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <div id="paypalStatusMsg" class="hidden text-xs px-3.5 py-2.5 rounded-xl border"></div>
+      <div id="paypalButtonsContainer" class="min-h-[120px] flex flex-col justify-center"></div>
+
+      <div id="purchasedKeyBox" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300">Paiement PayPal confirmé !</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">CLÉ ACTIVE</span>
+        </div>
+        <p class="text-xs text-slate-300">Voici votre clé d'accès unique (conservez-la précieusement) :</p>
+        <div class="flex items-center gap-2">
+          <input id="generatedKeyField" type="text" readonly
+                 class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg px-3 py-2 text-sm font-mono font-bold text-emerald-300 focus:outline-none" />
+          <button type="button" onclick="copyPurchasedKey()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 cursor-pointer">
+            Copier
+          </button>
+        </div>
+        <button type="button" onclick="activatePurchasedKeyNow()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition cursor-pointer">
+          Créer mon compte avec cette clé →
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- =======================================================================
@@ -336,7 +346,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Colonne gauche : Verrouillé tant qu'on n'a pas acheté / activé une clé -->
         <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
@@ -357,7 +366,7 @@
             </div>
 
             <p class="text-sm text-slate-300 leading-relaxed">
-              Vous ne pouvez pas installer le scanner avant d'avoir acheté et activé une clé. Connectez-vous à droite avec votre identifiant, mot de passe et clé pour débloquer l'installateur.
+              Vous ne pouvez pas installer le scanner avant d'avoir acheté et activé une clé. Payez par PayPal sur la page d'accueil pour recevoir votre clé instantanément, puis connectez-vous à droite.
             </p>
 
             <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -367,38 +376,22 @@
               </div>
 
               <button type="button" onclick="showLanding()"
-                      class="w-full inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl border border-slate-700 transition cursor-pointer">
-                <span>Voir les offres &amp; prix →</span>
+                      class="w-full inline-flex items-center justify-center gap-2 bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl transition cursor-pointer">
+                <span>Acheter une clé par PayPal →</span>
               </button>
             </div>
-
-            <ol class="space-y-2 text-xs text-slate-300">
-              <li class="flex items-start gap-2.5">
-                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
-                <span>Choisissez une offre et obtenez votre <strong class="text-white">clé d'accès</strong>.</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
-                <span>Connectez-vous ou créez un compte à droite avec votre clé.</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="w-5 h-5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
-                <span>Le bouton <strong class="text-white">Installer Scanner (.bat)</strong> apparaît uniquement dans le panel connecté.</span>
-              </li>
-            </ol>
           </div>
 
           <div id="authToast" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
         </div>
 
-        <!-- Colonne droite : Connexion / Création de compte + Clé -->
         <div class="lg:col-span-6 bg-card border border-slate-800/90 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-lg font-extrabold text-white tracking-tight">LOGIN <span class="text-blue-500">STAFF</span></h1>
               <p class="text-xs text-slate-400">Identifiant, mot de passe et clé requis</p>
             </div>
-            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">Accès Clé</span>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800">UUID Actif</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
@@ -432,7 +425,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Clé d'accès (Key)</label>
-              <input id="authKey" type="text" required placeholder="Ex: SCAN-2026-K01"
+              <input id="authKey" type="text" required placeholder="Ex: PRO-XXXX-XXXX-XXXX"
                      class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
             </div>
 
@@ -463,6 +456,7 @@
               <span class="font-extrabold tracking-tight text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
               <span id="userBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">Compte</span>
               <span id="keyBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Clé active</span>
+              <span id="uuidBadge" onclick="copySessionUuid()" title="Cliquer pour copier l'UUID de session" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 cursor-pointer">UUID : -</span>
             </div>
             <p class="text-xs text-slate-400">Vérification Anti-Cheat FiveM &amp; Forensics Windows</p>
           </div>
@@ -487,9 +481,6 @@
           </div>
 
           <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700/70 transition">
-            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-            </svg>
             <span>Importer</span>
             <input id="fileInput" type="file" accept=".json,.txt" class="hidden" onchange="handleFileImport(event)" />
           </label>
@@ -556,25 +547,6 @@
             </div>
           </div>
         </div>
-
-        <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-            <span class="text-slate-500 block">Démarrage PC (Boot)</span>
-            <span id="metaBoot" class="font-mono text-slate-200 font-medium">-</span>
-          </div>
-          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-            <span class="text-slate-500 block">Installation Windows</span>
-            <span id="metaInstall" class="font-mono text-slate-200 font-medium">-</span>
-          </div>
-          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-            <span class="text-slate-500 block">UUID Carte Mère</span>
-            <span id="metaUuid" class="font-mono text-slate-200 font-medium truncate block">-</span>
-          </div>
-          <div class="bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-800/70">
-            <span class="text-slate-500 block">Note de session</span>
-            <span id="metaNote" class="text-slate-200 font-medium truncate block">Aucune anomalie de session</span>
-          </div>
-        </div>
       </section>
 
       <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-800">
@@ -618,25 +590,6 @@
       </section>
 
       <section id="panel-runs" class="tab-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-              <input id="filterFivemOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-              <span>Pendant FiveM uniquement</span>
-            </label>
-            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-              <input id="filterDeletedRunOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-              <span>Supprimés uniquement</span>
-            </label>
-            <label class="inline-flex items-center gap-2 bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
-              <input id="filterUnsignedOnly" type="checkbox" onchange="renderRuns()" class="rounded text-blue-500 focus:ring-0 bg-slate-800 border-slate-600" />
-              <span>Non signés uniquement</span>
-            </label>
-          </div>
-          <input id="runSearch" oninput="renderRuns()" type="text" placeholder="Rechercher un .exe, chemin, source..."
-                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-        </div>
-
         <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -656,11 +609,6 @@
       </section>
 
       <section id="panel-deleted" class="tab-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs text-slate-400">Fichiers exécutables, DLL, scripts ou archives supprimés détectés dans le journal NTFS (USN).</p>
-          <input id="delSearch" oninput="renderDeleted()" type="text" placeholder="Rechercher un fichier supprimé..."
-                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-        </div>
         <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -680,47 +628,17 @@
       <section id="panel-pc" class="tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-              Comptes Steam &amp; Rockstar détectés
-            </h3>
+            <h3 class="text-sm font-bold text-white">Comptes Steam &amp; Rockstar détectés</h3>
             <div id="accListContainer" class="space-y-2"></div>
           </div>
-
           <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              Clés USB &amp; Disques virtuels / chiffrés
-            </h3>
+            <h3 class="text-sm font-bold text-white">Clés USB &amp; Disques virtuels</h3>
             <div id="usbListContainer" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Dernières sessions FiveM (Logs)
-            </h3>
-            <div id="fvSessionsContainer" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div class="bg-card border border-slate-800 rounded-xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-              Empreintes Matérielles (HWID Hashes)
-            </h3>
-            <div id="hwContainer" class="text-xs font-mono space-y-2 text-slate-300"></div>
           </div>
         </div>
       </section>
 
       <section id="panel-sites" class="tab-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs text-slate-400">Domaines et URLs suspects relevés dans le cache DNS et l'historique des navigateurs.</p>
-          <input id="siteSearch" oninput="renderSites()" type="text" placeholder="Filtrer par domaine ou navigateur..."
-                 class="bg-card border border-slate-700/80 rounded-lg px-3.5 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full sm:w-72" />
-        </div>
         <div class="bg-card border border-slate-800 rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -738,23 +656,9 @@
       </section>
 
       <section id="panel-raw" class="tab-panel hidden space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-slate-400">Sortie complète générée par le scanner Windows</span>
-          <div class="flex items-center gap-2">
-            <input id="rawSearch" oninput="renderRaw()" type="text" placeholder="Rechercher dans le rapport..."
-                   class="bg-card border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-60" />
-            <button onclick="copyRawReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
-              Copier le texte
-            </button>
-          </div>
-        </div>
         <pre id="rawReportBox" class="bg-[#050811] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto max-h-[650px] overflow-y-auto leading-relaxed whitespace-pre-wrap"></pre>
       </section>
     </main>
-
-    <footer class="border-t border-slate-800/80 py-4 px-4 lg:px-8 text-center text-xs text-slate-500">
-      Panel Anti-Cheat FiveM • Aucun indice n'est une preuve absolue à lui seul — toujours croiser les traces avant sanction.
-    </footer>
   </div>
 
   <!-- Contenu du scanner Windows (.bat) : débloqué uniquement après connexion -->
@@ -779,17 +683,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference    = 'SilentlyContinue'
 $Api = 'https://scan-api-d2ij.onrender.com/'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-function Send-Api([string]$what, $obj) {
-    $body = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $obj -Depth 6 -Compress))
-    $hdr = @{}; if ($obj.code) { $hdr['X-Scan-Code'] = [string]$obj.code }
-    if ($what -eq 'send' -and $srvRun) { $hdr['X-Scan-Run'] = $srvRun }
-    try {
-        return Invoke-RestMethod -Uri ($Api + $what) -Method Post -ContentType 'application/json; charset=utf-8' -Body $body -Headers $hdr -TimeoutSec 180 -UseBasicParsing
-    } catch {
-        try { return ($_.ErrorDetails.Message | ConvertFrom-Json) } catch { return $null }
-    }
-}
-Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -ForegroundColor Cyan
+Write-Host 'Scanner SCAN PC pret.' -ForegroundColor Cyan
 </script>
 
   <script>
@@ -800,61 +694,171 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
     const STORAGE_TOKEN_KEY = 'scan_user_token';
     const STORAGE_USER_KEY = 'scan_user_name';
     const STORAGE_KEY_NAME = 'scan_user_key';
+    const STORAGE_CLIENT_UUID = 'scan_client_uuid';
+    const STORAGE_SESSION_UUID = 'scan_session_uuid';
 
     let authMode = 'login';
+    let paypalSdkLoaded = false;
+
+    const PLANS = {
+      starter:  { name: 'Starter (1 Mois)',            price: '9.99',  currency: 'EUR' },
+      pro:      { name: 'Serveur RP (3 Mois)',         price: '24.99', currency: 'EUR' },
+      lifetime: { name: 'Lifetime / Network (À vie)',  price: '49.99', currency: 'EUR' }
+    };
+
+    function generateUuid() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function getClientUuid() {
+      let id = localStorage.getItem(STORAGE_CLIENT_UUID);
+      if (!id) {
+        id = generateUuid();
+        localStorage.setItem(STORAGE_CLIENT_UUID, id);
+      }
+      return id;
+    }
+
+    function getSessionUuid() {
+      return localStorage.getItem(STORAGE_SESSION_UUID) || '';
+    }
+
+    function copySessionUuid() {
+      const id = getSessionUuid();
+      if (!id) return;
+      navigator.clipboard.writeText(id);
+      showToast(`UUID de session copié : ${id}`, 'success');
+    }
+
+    async function loadPaypalSdk() {
+      if (paypalSdkLoaded && window.paypal) return true;
+      const cfgRes = await fetch(`${API_BASE}/api/paypal/config`);
+      const cfg = await cfgRes.json();
+      if (!cfg.ok || !cfg.clientId) {
+        throw new Error(cfg.error || 'Client ID PayPal non configuré sur le serveur.');
+      }
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&currency=${encodeURIComponent(cfg.currency || 'EUR')}`;
+        s.onload = () => { paypalSdkLoaded = true; resolve(); };
+        s.onerror = () => reject(new Error('Impossible de charger le SDK PayPal.'));
+        document.head.appendChild(s);
+      });
+      return true;
+    }
+
+    function setPaypalStatus(msg, type = 'info') {
+      const box = document.getElementById('paypalStatusMsg');
+      box.classList.remove('hidden');
+      const styles = {
+        info: 'bg-blue-500/10 border-blue-500/30 text-blue-200',
+        success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200',
+        error: 'bg-red-500/10 border-red-500/30 text-red-200'
+      };
+      box.className = `text-xs px-3.5 py-2.5 rounded-xl border ${styles[type] || styles.info}`;
+      box.textContent = msg;
+    }
+
+    async function openPaypalCheckout(planId) {
+      const plan = PLANS[planId] || PLANS.pro;
+      document.getElementById('paypalPlanLabel').textContent = `${plan.name} — ${plan.price} €`;
+      document.getElementById('purchasedKeyBox').classList.add('hidden');
+      document.getElementById('paypalStatusMsg').classList.add('hidden');
+      const container = document.getElementById('paypalButtonsContainer');
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Chargement du paiement PayPal...</p>';
+      document.getElementById('paypalModal').classList.remove('hidden');
+
+      try {
+        await loadPaypalSdk();
+        container.innerHTML = '';
+
+        window.paypal.Buttons({
+          style: { layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal' },
+          createOrder: async () => {
+            const res = await fetch(`${API_BASE}/api/paypal/create-order`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-client-uuid': getClientUuid()
+              },
+              body: JSON.stringify({ planId, clientUuid: getClientUuid() })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok || !data.orderId) {
+              throw new Error(data.error || 'Erreur lors de la création de la commande PayPal.');
+            }
+            return data.orderId;
+          },
+          onApprove: async (data) => {
+            setPaypalStatus('Validation du paiement et génération de votre clé...', 'info');
+            const res = await fetch(`${API_BASE}/api/paypal/capture-order`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-client-uuid': getClientUuid()
+              },
+              body: JSON.stringify({
+                orderId: data.orderID,
+                planId,
+                clientUuid: getClientUuid()
+              })
+            });
+            const capture = await res.json();
+            if (!res.ok || !capture.ok || !capture.key) {
+              throw new Error(capture.error || 'Erreur lors de la capture du paiement.');
+            }
+            document.getElementById('paypalStatusMsg').classList.add('hidden');
+            container.innerHTML = '';
+            document.getElementById('generatedKeyField').value = capture.key;
+            document.getElementById('purchasedKeyBox').classList.remove('hidden');
+          },
+          onError: (err) => {
+            setPaypalStatus(err?.message || 'Erreur pendant le paiement PayPal.', 'error');
+          }
+        }).render('#paypalButtonsContainer');
+      } catch (err) {
+        container.innerHTML = '';
+        setPaypalStatus(err.message || 'PayPal indisponible.', 'error');
+      }
+    }
+
+    function closePaypalModal() {
+      document.getElementById('paypalModal').classList.add('hidden');
+    }
+
+    function copyPurchasedKey() {
+      const val = document.getElementById('generatedKeyField').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      setPaypalStatus('Clé copiée dans le presse-papiers !', 'success');
+    }
+
+    function activatePurchasedKeyNow() {
+      const keyVal = document.getElementById('generatedKeyField').value.trim();
+      closePaypalModal();
+      openAuthModal('register');
+      if (keyVal) {
+        document.getElementById('authKey').value = keyVal;
+      }
+    }
 
     const DEMO_DATA = {
       isDemo: true,
       code: 'DEMO-2026',
       verdict: 'SUSPECT',
-      counts: { high: 1, med: 1, low: 0 },
-      meta: {
-        pc: 'DESKTOP-FIVEM99',
-        user: 'Joueur',
-        dur: '6 min 18 s',
-        admin: true,
-        upMin: 142,
-        ran7: 48,
-        ranY: 19,
-        del: 3
-      },
+      counts: { high: 1, med: 0, low: 0 },
+      meta: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', dur: '6 min 18 s', admin: true, upMin: 142, ran7: 48, del: 3 },
       data: {
-        v: 3,
-        info: {
-          pc: 'DESKTOP-FIVEM99',
-          user: 'Joueur',
-          win: 'Microsoft Windows 11 Pro (22631)',
-          boot: Date.now() - 142 * 60000,
-          install: Date.now() - 120 * 86400000,
-          uuid: '4C4C4544-0052-4810-8034-B8C04F4A3333',
-          admin: true,
-          up: 142,
-          dur: '6 min 18 s',
-          ran7: 48,
-          ranY: 19,
-          del: 3,
-          start: Date.now() - 300000,
-          ownerNote: ''
-        },
-        alerts: [
-          {
-            l: 'ELEVE',
-            n: 'loader_x64.exe',
-            o: 'Telechargements',
-            p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe',
-            r: 'contient le nom de cheat \'skript.gg\', non signe, lance le 11/12 14:15 (2 fois), SUPPRIME ensuite',
-            h: '9600B1DCB513130BD7428D6CF2F9841CC25304F7B0A9F0F1DFC7CD10823E39DD',
-            c: 'Programme',
-            dl: ''
-          }
-        ],
-        runs: [],
-        deleted: [],
-        usb: [],
-        sites: [],
-        acc: [],
-        fv: [],
-        hw: {}
+        info: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', win: 'Microsoft Windows 11 Pro (22631)', admin: true, up: 142, dur: '6 min 18 s', ran7: 48, del: 3, start: Date.now() - 300000 },
+        alerts: [{ l: 'ELEVE', n: 'loader_x64.exe', o: 'Telechargements', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe', r: 'Exemple de détection en mode démo.', c: 'Programme' }],
+        runs: [], deleted: [], usb: [], sites: [], acc: [], fv: [], hw: {}
       },
       reportText: 'Données de démonstration — entre un code ou importe un rapport .json / .txt pour afficher un vrai scan.'
     };
@@ -864,7 +868,8 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
 
     function downloadScannerFile() {
       const token = getAuthToken();
-      const isLoggedIn = Boolean(token) && !document.getElementById('appShell')?.classList.contains('hidden');
+      const sessionUuid = getSessionUuid();
+      const isLoggedIn = Boolean(token && sessionUuid) && !document.getElementById('appShell')?.classList.contains('hidden');
       if (!isLoggedIn) {
         openAuthModal('login', 'Achat et connexion avec une clé valide requis pour installer le scanner.');
         return;
@@ -931,12 +936,13 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function showAppShell(username, key) {
+    function showAppShell(username, key, sessionUuid) {
       document.getElementById('landingScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('userBadge').textContent = `Compte : ${username || 'Utilisateur'}`;
       document.getElementById('keyBadge').textContent = `Clé : ${key || 'Active'}`;
+      document.getElementById('uuidBadge').textContent = `UUID : ${(sessionUuid || getSessionUuid()).slice(0, 8)}...`;
     }
 
     async function handleAuthSubmit(event) {
@@ -944,6 +950,7 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
       const username = document.getElementById('authUser').value.trim();
       const password = document.getElementById('authPass').value;
       const key = document.getElementById('authKey').value.trim().toUpperCase();
+      const clientUuid = getClientUuid();
       const btn = document.getElementById('authSubmitBtn');
 
       const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
@@ -953,33 +960,25 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
       try {
         const res = await fetch(`${API_BASE}${endpoint}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, key })
+          headers: {
+            'Content-Type': 'application/json',
+            'x-client-uuid': clientUuid
+          },
+          body: JSON.stringify({ username, password, key, clientUuid })
         });
 
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error(`Le serveur a renvoyé une réponse non-JSON (HTTP ${res.status}).`);
-        }
-
+        const data = await res.json();
         if (!res.ok || !data.ok || !data.token) {
           throw new Error(data.error || 'Échec de validation.');
         }
 
+        const sessionUuid = data.sessionUuid || generateUuid();
         localStorage.setItem(STORAGE_TOKEN_KEY, data.token);
+        localStorage.setItem(STORAGE_SESSION_UUID, sessionUuid);
         localStorage.setItem(STORAGE_USER_KEY, data.username || username);
         localStorage.setItem(STORAGE_KEY_NAME, data.key || key);
         document.getElementById('authPass').value = '';
-        showAppShell(data.username || username, data.key || key);
-
-        const params = new URLSearchParams(window.location.search);
-        const urlCode = params.get('code');
-        if (urlCode) {
-          loadFromApi(urlCode);
-        }
+        showAppShell(data.username || username, data.key || key, sessionUuid);
       } catch (err) {
         openAuthModal(authMode, err.message || 'Erreur de connexion au serveur.');
       } finally {
@@ -990,25 +989,14 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
 
     function logoutUser() {
       localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_SESSION_UUID);
       localStorage.removeItem(STORAGE_USER_KEY);
       localStorage.removeItem(STORAGE_KEY_NAME);
       showLanding();
     }
 
     function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function fmtDate(ms) {
-      if (!ms || ms <= 0) return '-';
-      const d = new Date(ms);
-      if (isNaN(d.getTime())) return '-';
-      return d.toLocaleString('fr-FR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function showToast(msg, type = 'info') {
@@ -1027,38 +1015,28 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
 
     async function loadFromApi(codeOverride) {
       const rawCode = (codeOverride || document.getElementById('codeInput').value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      if (!rawCode) {
-        showToast('Entre un code de scan valide (ex: ABCD-1234).', 'error');
-        return;
-      }
+      if (!rawCode) return showToast('Entre un code de scan valide.', 'error');
       document.getElementById('codeInput').value = rawCode;
-      showToast(`Chargement du scan #${rawCode} depuis le serveur...`, 'info');
+      showToast(`Chargement du scan #${rawCode}...`, 'info');
 
       try {
         const res = await fetch(`${API_BASE}/api/scan?code=${encodeURIComponent(rawCode)}`, {
-          headers: { 'x-auth-token': getAuthToken() }
+          headers: {
+            'x-auth-token': getAuthToken(),
+            'x-client-uuid': getClientUuid(),
+            'x-session-uuid': getSessionUuid()
+          }
         });
         if (res.status === 401 || res.status === 403) {
-          const errJson = await res.json().catch(() => ({}));
           logoutUser();
-          openAuthModal('login', errJson.msg || 'Session ou clé invalide. Reconnecte-toi.');
+          openAuthModal('login', 'Session expirée ou invalide. Reconnecte-toi.');
           return;
         }
         const json = await res.json();
-        if (!res.ok || !json.ok || !json.scan) {
-          throw new Error(json.msg || 'Scan introuvable sur le serveur.');
-        }
-        currentScan = {
-          isDemo: false,
-          code: json.scan.code || rawCode,
-          verdict: json.scan.verdict || 'RAS',
-          counts: json.scan.counts || { high: 0, med: 0, low: 0 },
-          meta: json.scan.meta || {},
-          data: json.scan.data || {},
-          reportText: json.scan.reportText || ''
-        };
+        if (!res.ok || !json.ok || !json.scan) throw new Error(json.msg || 'Scan introuvable.');
+        currentScan = { isDemo: false, ...json.scan };
         renderAll();
-        showToast(`Scan #${rawCode} chargé avec succès.`, 'success');
+        showToast(`Scan #${rawCode} chargé.`, 'success');
       } catch (err) {
         showToast(`Erreur : ${err.message}`, 'error');
       }
@@ -1071,61 +1049,13 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
       reader.onload = (e) => {
         const content = String(e.target.result || '');
         if (file.name.toLowerCase().endsWith('.json')) {
-          try {
-            const parsed = JSON.parse(content);
-            const info = parsed.info || {};
-            const alerts = parsed.alerts || [];
-            const high = alerts.filter(a => a.l === 'ELEVE').length;
-            const med = alerts.filter(a => a.l === 'MOYEN').length;
-            const low = alerts.filter(a => a.l === 'FAIBLE').length;
-            currentScan = {
-              isDemo: false,
-              code: 'LOCAL-JSON',
-              verdict: high > 0 ? 'SUSPECT' : (med > 0 ? 'A VERIFIER' : 'RAS'),
-              counts: { high, med, low },
-              meta: {
-                pc: info.pc || 'PC Local',
-                user: info.user || 'Utilisateur',
-                dur: info.dur || '-',
-                admin: !!info.admin,
-                upMin: info.up || 0,
-                ran7: info.ran7 || 0,
-                ranY: info.ranY || 0,
-                del: info.del || 0
-              },
-              data: parsed,
-              reportText: JSON.stringify(parsed, null, 2)
-            };
-            renderAll();
-            showToast(`Fichier JSON "${file.name}" importé avec succès.`, 'success');
-          } catch (_) {
-            showToast('Fichier JSON invalide ou corrompu.', 'error');
-          }
+          const parsed = JSON.parse(content);
+          currentScan = { isDemo: false, code: 'LOCAL-JSON', verdict: 'IMPORTÉ', counts: { high: 0, med: 0, low: 0 }, meta: parsed.info || {}, data: parsed, reportText: JSON.stringify(parsed, null, 2) };
+          renderAll();
         } else {
-          const verdictMatch = content.match(/VERDICT\s*:\s*(.+)/);
-          const pcMatch = content.match(/PC\s+([^\s(]+)\s+\(session\s+([^)]+)\)/);
-          currentScan = {
-            isDemo: false,
-            code: 'LOCAL-TXT',
-            verdict: verdictMatch ? verdictMatch[1].trim() : 'RAPPORT TXT',
-            counts: {
-              high: (content.match(/\[GRAVE\]/g) || []).length,
-              med: (content.match(/\[A VERIFIER\]/g) || []).length,
-              low: (content.match(/\[INFO\]/g) || []).length
-            },
-            meta: {
-              pc: pcMatch ? pcMatch[1] : file.name,
-              user: pcMatch ? pcMatch[2] : '-',
-              dur: '-',
-              admin: content.includes('admin : oui'),
-              upMin: 0, ran7: 0, ranY: 0, del: 0
-            },
-            data: { alerts: [], runs: [], deleted: [], usb: [], sites: [], acc: [], fv: [], info: {} },
-            reportText: content
-          };
+          currentScan = { isDemo: false, code: 'LOCAL-TXT', verdict: 'RAPPORT TXT', counts: { high: 0, med: 0, low: 0 }, meta: { pc: file.name }, data: {}, reportText: content };
           renderAll();
           switchTab('raw');
-          showToast(`Rapport texte "${file.name}" chargé dans l'onglet Rapport Brut.`, 'success');
         }
       };
       reader.readAsText(file, 'utf-8');
@@ -1136,295 +1066,38 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
       const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `ScanFiveM_${currentScan.meta?.pc || 'PC'}_${currentScan.code || 'export'}.txt`;
+      a.download = `ScanFiveM_${currentScan.code || 'export'}.txt`;
       a.click();
-    }
-
-    function copyRawReport() {
-      navigator.clipboard.writeText(currentScan.reportText || '');
-      showToast('Rapport brut copié dans le presse-papiers.', 'success');
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'bg-slate-800/90', 'text-white', 'border-b-2', 'border-blue-500'));
+      document.getElementById(`tab-${tabId}`).classList.add('active', 'bg-slate-800/90', 'text-white', 'border-b-2', 'border-blue-500');
+    }
 
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.remove('active', 'bg-slate-800/90', 'text-white', 'border-b-2', 'border-blue-500');
-        b.classList.add('text-slate-400');
-      });
-      const activeBtn = document.getElementById(`tab-${tabId}`);
-      activeBtn.classList.add('active', 'bg-slate-800/90', 'text-white', 'border-b-2', 'border-blue-500');
-      activeBtn.classList.remove('text-slate-400');
+    function setAlertFilter(lvl) {
+      currentAlertFilter = lvl;
+      renderAlerts();
     }
 
     function renderAll() {
       const d = currentScan.data || {};
       const info = d.info || {};
-      const meta = currentScan.meta || {};
-      const counts = currentScan.counts || {};
-
-      const vBadge = document.getElementById('verdictBadge');
-      const verdict = (currentScan.verdict || 'RAS').toUpperCase();
-      vBadge.textContent = verdict;
-      if (verdict.includes('SUSPECT')) {
-        vBadge.className = 'px-4 py-2.5 rounded-xl font-extrabold text-base tracking-wide border shadow-sm shrink-0 bg-red-500/15 text-red-400 border-red-500/40';
-      } else if (verdict.includes('VERIFIER')) {
-        vBadge.className = 'px-4 py-2.5 rounded-xl font-extrabold text-base tracking-wide border shadow-sm shrink-0 bg-amber-500/15 text-amber-400 border-amber-500/40';
-      } else {
-        vBadge.className = 'px-4 py-2.5 rounded-xl font-extrabold text-base tracking-wide border shadow-sm shrink-0 bg-emerald-500/15 text-emerald-400 border-emerald-500/40';
-      }
-
-      document.getElementById('pcTitle').textContent = info.pc || meta.pc || 'PC Inconnu';
-      document.getElementById('userPill').textContent = `Session : ${info.user || meta.user || '?'}`;
-
-      const isAdmin = info.admin !== undefined ? info.admin : meta.admin;
-      const adminPill = document.getElementById('adminPill');
-      adminPill.textContent = `Admin : ${isAdmin ? 'Oui' : 'NON'}`;
-      adminPill.className = isAdmin
-        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-        : 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20';
-
+      document.getElementById('verdictBadge').textContent = currentScan.verdict || 'RAS';
+      document.getElementById('pcTitle').textContent = info.pc || 'PC';
       document.getElementById('demoPill').classList.toggle('hidden', !currentScan.isDemo);
-
-      document.getElementById('sysSubtitle').textContent =
-        `${info.win || 'Windows'} • Scan : ${fmtDate(info.start)} • Durée : ${info.dur || meta.dur || '-'}`;
-
-      document.getElementById('statHigh').textContent = counts.high ?? (d.alerts || []).filter(a => a.l === 'ELEVE').length;
-      document.getElementById('statMed').textContent = counts.med ?? (d.alerts || []).filter(a => a.l === 'MOYEN').length;
-      document.getElementById('statLow').textContent = counts.low ?? (d.alerts || []).filter(a => a.l === 'FAIBLE').length;
-      document.getElementById('statUp').textContent = `${info.up ?? meta.upMin ?? 0}m`;
-      document.getElementById('statRan').textContent = info.ran7 ?? meta.ran7 ?? 0;
-      document.getElementById('statDel').textContent = info.del ?? meta.del ?? 0;
-
-      document.getElementById('metaBoot').textContent = fmtDate(info.boot);
-      document.getElementById('metaInstall').textContent = fmtDate(info.install);
-      document.getElementById('metaUuid').textContent = info.uuid || '-';
-      document.getElementById('metaNote').textContent = info.ownerNote || 'Aucune anomalie de session';
-
-      document.getElementById('badge-alerts').textContent = (d.alerts || []).length;
-      document.getElementById('badge-runs').textContent = (d.runs || []).length;
-      document.getElementById('badge-deleted').textContent = (d.deleted || []).length;
-      document.getElementById('badge-pc').textContent = (d.acc || []).length + (d.usb || []).length;
-      document.getElementById('badge-sites').textContent = (d.sites || []).length;
-
       renderAlerts();
-      renderRuns();
-      renderDeleted();
-      renderPcTab();
-      renderSites();
-      renderRaw();
-    }
-
-    function setAlertFilter(lvl) {
-      currentAlertFilter = lvl;
-      document.querySelectorAll('.af-btn').forEach(b => {
-        b.classList.remove('bg-blue-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
-      const active = document.getElementById(`af-${lvl}`);
-      active.classList.add('bg-blue-600', 'text-white');
-      active.classList.remove('bg-slate-800', 'text-slate-300');
-      renderAlerts();
+      document.getElementById('rawReportBox').textContent = currentScan.reportText || '';
     }
 
     function renderAlerts() {
       const container = document.getElementById('alertsContainer');
-      const query = (document.getElementById('alertSearch').value || '').toLowerCase();
-      const alerts = (currentScan.data?.alerts || []).filter(a => {
-        if (currentAlertFilter !== 'ALL' && a.l !== currentAlertFilter) return false;
-        if (query) {
-          const blob = `${a.n} ${a.r} ${a.o} ${a.p} ${a.c}`.toLowerCase();
-          if (!blob.includes(query)) return false;
-        }
-        return true;
-      });
-
-      if (!alerts.length) {
-        container.innerHTML = `<div class="bg-card border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">Aucune alerte ne correspond aux filtres sélectionnés.</div>`;
-        return;
-      }
-
-      const badgeMap = {
-        ELEVE: { label: 'GRAVE', cls: 'bg-red-500/15 text-red-400 border-red-500/30', border: 'border-l-4 border-l-red-500' },
-        MOYEN: { label: 'À VÉRIFIER', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30', border: 'border-l-4 border-l-amber-500' },
-        FAIBLE: { label: 'INFO', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/30', border: 'border-l-4 border-l-sky-500' }
-      };
-
-      container.innerHTML = alerts.map(a => {
-        const st = badgeMap[a.l] || badgeMap.FAIBLE;
-        return `
-          <div class="bg-card hover:bg-cardHover border border-slate-800 ${st.border} rounded-xl p-4 transition">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${st.cls}">${st.label}</span>
-                ${a.c ? `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-400">${esc(a.c)}</span>` : ''}
-                <span class="font-bold text-sm text-white font-mono">${esc(a.n)}</span>
-                ${a.o ? `<span class="text-xs text-slate-400 font-mono">[${esc(a.o)}]</span>` : ''}
-              </div>
-              <div class="flex items-center gap-2">
-                ${a.h ? `<a href="https://www.virustotal.com/gui/file/${esc(a.h)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition">VirusTotal ↗</a>` : ''}
-              </div>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 mt-2">${esc(a.r)}</p>
-            ${a.p ? `<div class="mt-2 text-[11px] font-mono text-slate-500 break-all">Chemin : ${esc(a.p)}</div>` : ''}
-            ${a.dl ? `<div class="mt-1 text-[11px] font-mono text-blue-400/90 break-all">Téléchargé depuis : ${esc(a.dl)}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderRuns() {
-      const tbody = document.getElementById('runsTableBody');
-      const query = (document.getElementById('runSearch').value || '').toLowerCase();
-      const onlyFv = document.getElementById('filterFivemOnly').checked;
-      const onlyDel = document.getElementById('filterDeletedRunOnly').checked;
-      const onlyUns = document.getElementById('filterUnsignedOnly').checked;
-
-      const runs = (currentScan.data?.runs || []).filter(r => {
-        if (onlyFv && !r.f) return false;
-        if (onlyDel && !r.d) return false;
-        if (onlyUns && !r.u) return false;
-        if (query && !`${r.n} ${r.p} ${r.s}`.toLowerCase().includes(query)) return false;
-        return true;
-      });
-
-      if (!runs.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Aucun lancement trouvé.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = runs.slice(0, 500).map(r => {
-        const flags = [];
-        if (r.l === 'ELEVE') flags.push('<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 font-bold">GRAVE</span>');
-        if (r.l === 'MOYEN') flags.push('<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">À VÉRIFIER</span>');
-        if (r.d) flags.push('<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold">SUPPRIMÉ</span>');
-        if (r.u) flags.push('<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300">Non signé</span>');
-        if (r.f) flags.push('<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold">Pendant FiveM</span>');
-
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-4 font-mono text-slate-300 whitespace-nowrap">${fmtDate(r.t)}</td>
-            <td class="py-2.5 px-4 font-mono font-semibold text-white">${esc(r.n)}</td>
-            <td class="py-2.5 px-4 font-mono text-slate-400 max-w-xs truncate" title="${esc(r.p)}">${esc(r.p)}</td>
-            <td class="py-2.5 px-4 text-slate-300">${esc(r.s)}</td>
-            <td class="py-2.5 px-4 flex flex-wrap gap-1">${flags.join('') || '<span class="text-slate-600">-</span>'}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderDeleted() {
-      const tbody = document.getElementById('delTableBody');
-      const query = (document.getElementById('delSearch').value || '').toLowerCase();
-      const list = (currentScan.data?.deleted || []).filter(d =>
-        !query || `${d.n} ${d.f}`.toLowerCase().includes(query)
-      );
-
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400">Aucun fichier supprimé dans le journal USN.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.slice(0, 500).map(d => `
-        <tr class="hover:bg-slate-800/40 transition">
-          <td class="py-2.5 px-4 font-mono text-slate-300 whitespace-nowrap">${fmtDate(d.t)}</td>
-          <td class="py-2.5 px-4 font-mono font-semibold text-rose-300">${esc(d.n)}</td>
-          <td class="py-2.5 px-4 font-mono text-slate-400 break-all">${esc(d.f || '(dossier inconnu)')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderPcTab() {
-      const d = currentScan.data || {};
-      const accBox = document.getElementById('accListContainer');
-      const accs = d.acc || [];
-      accBox.innerHTML = accs.length ? accs.map(a => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-3.5 py-2.5 text-xs">
-          <div>
-            <span class="font-bold text-blue-400">${esc(a.k)}</span>
-            <span class="text-white font-semibold ml-2">${esc(a.n || 'Profil')}</span>
-            <span class="font-mono text-slate-400 block mt-0.5">ID : ${esc(a.id)}</span>
-          </div>
-          <span class="font-mono text-slate-400">${fmtDate(a.t)}</span>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-500">Aucun compte Steam ou Rockstar détecté.</p>`;
-
-      const usbBox = document.getElementById('usbListContainer');
-      const usbs = d.usb || [];
-      usbBox.innerHTML = usbs.length ? usbs.map(u => `
-        <div class="bg-slate-900/70 border border-slate-800 rounded-lg px-3.5 py-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-white">${esc(u.n)}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.p ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
-              ${u.p ? 'Branchée' : 'Retirée'}
-            </span>
-          </div>
-          <div class="text-slate-400 font-mono mt-1">
-            Branchée : ${fmtDate(u.a)} • Retirée : ${fmtDate(u.r)}
-          </div>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-500">Aucun périphérique USB ou disque virtuel relevé.</p>`;
-
-      const fvBox = document.getElementById('fvSessionsContainer');
-      const fvs = (d.fv || []).slice().reverse();
-      fvBox.innerHTML = fvs.length ? fvs.map((s, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800/80 rounded-lg px-3 py-2 text-xs font-mono">
-          <span class="text-slate-400">Session #${fvs.length - idx}</span>
-          <span class="text-slate-200">${fmtDate(s.s)} → ${fmtDate(s.e)}</span>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-500">Aucune session FiveM trouvée dans les logs.</p>`;
-
-      const hwBox = document.getElementById('hwContainer');
-      const hw = d.hw || currentScan.meta?.hw || {};
-      hwBox.innerHTML = `
-        <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-3 space-y-1.5">
-          <div><span class="text-slate-500">MachineGuid :</span> ${esc(hw.mg || '-')}</div>
-          <div><span class="text-slate-500">UUID Hash   :</span> ${esc(hw.uuid || '-')}</div>
-          <div><span class="text-slate-500">BIOS Serial :</span> ${esc(hw.bios || '-')}</div>
-          <div><span class="text-slate-500">Carte Mère  :</span> ${esc(hw.board || '-')}</div>
-          <div><span class="text-slate-500">Disques     :</span> ${esc((hw.disks || []).join(', ') || '-')}</div>
-          <div><span class="text-slate-500">MACs        :</span> ${esc((hw.macs || []).join(', ') || '-')}</div>
-        </div>
-      `;
-    }
-
-    function renderSites() {
-      const tbody = document.getElementById('sitesTableBody');
-      const query = (document.getElementById('siteSearch').value || '').toLowerCase();
-      const sites = (currentScan.data?.sites || []).filter(s =>
-        !query || `${s.u} ${s.s}`.toLowerCase().includes(query)
-      );
-
-      if (!sites.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400">Aucun site suspect détecté.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = sites.map(s => {
-        const badge = s.l === 'ELEVE'
-          ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/20 text-red-300">GRAVE</span>'
-          : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300">À VÉRIFIER</span>';
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-4">${badge}</td>
-            <td class="py-2.5 px-4 font-mono text-blue-300 break-all">${esc(s.u)}</td>
-            <td class="py-2.5 px-4 text-slate-300">${esc(s.s)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderRaw() {
-      const box = document.getElementById('rawReportBox');
-      const q = (document.getElementById('rawSearch').value || '').trim();
-      const raw = currentScan.reportText || 'Aucun rapport brut disponible.';
-      if (!q) {
-        box.textContent = raw;
-        return;
-      }
-      const lines = raw.split(/\r?\n/).filter(l => l.toLowerCase().includes(q.toLowerCase()));
-      box.textContent = lines.length ? lines.join('\n') : `Aucune ligne contenant "${q}".`;
+      const alerts = (currentScan.data?.alerts || []).filter(a => currentAlertFilter === 'ALL' || a.l === currentAlertFilter);
+      container.innerHTML = alerts.length
+        ? alerts.map(a => `<div class="bg-card border border-slate-800 rounded-xl p-4"><div class="font-bold text-white font-mono">${esc(a.n)}</div><p class="text-xs text-slate-300 mt-1">${esc(a.r)}</p></div>`).join('')
+        : `<div class="bg-card border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">Aucune alerte.</div>`;
     }
 
     (async function init() {
@@ -1439,20 +1112,19 @@ Write-Host 'Scanner SCAN PC pret. Entrez votre code a 8 caracteres sur l API.' -
 
       try {
         const res = await fetch(`${API_BASE}/api/verify`, {
-          headers: { 'x-auth-token': savedToken }
+          headers: {
+            'x-auth-token': savedToken,
+            'x-client-uuid': getClientUuid(),
+            'x-session-uuid': getSessionUuid()
+          }
         });
         if (!res.ok) throw new Error();
         const data = await res.json();
         showAppShell(
           data.username || localStorage.getItem(STORAGE_USER_KEY) || 'Compte',
-          data.key || localStorage.getItem(STORAGE_KEY_NAME) || 'Active'
+          data.key || localStorage.getItem(STORAGE_KEY_NAME) || 'Active',
+          data.sessionUuid || getSessionUuid()
         );
-
-        const params = new URLSearchParams(window.location.search);
-        const urlCode = params.get('code');
-        if (urlCode) {
-          loadFromApi(urlCode);
-        }
       } catch (_) {
         logoutUser();
       }
