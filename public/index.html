@@ -1,547 +1,121 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Cheat FiveM - Panel de Vérification PC</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            bg: '#080c17',
-            card: '#0f1629',
-            border: '#1e293b',
-          }
-        }
-      }
-    }
-  </script>
+  <title>Scan PC - Panel Staff</title>
   <style>
-    body { background-color: #080c17; color: #e2e8f0; font-family: 'Inter', sans-serif; }
-    .glass { background: rgba(15, 22, 41, 0.85); backdrop-filter: blur(12px); }
-    .tab-btn.active {
-      background-color: #0f1629;
-      color: #ffffff;
-      border-top: 1px solid #1e293b;
-      border-left: 1px solid #1e293b;
-      border-right: 1px solid #1e293b;
-    }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0b1020; color: #e5e7eb; }
+    .box { max-width: 400px; margin: 80px auto; background: #131b31; padding: 24px; border-radius: 10px; border: 1px solid #24304f; }
+    .panel { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    input, button { padding: 10px 12px; border-radius: 6px; border: 1px solid #334155; font-size: 14px; }
+    input { background: #0b1020; color: #fff; width: 100%; box-sizing: border-box; margin-bottom: 12px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .row input { width: 200px; margin-bottom: 0; text-transform: uppercase; }
+    pre { background: #070b14; padding: 16px; border-radius: 8px; border: 1px solid #1e293b; overflow: auto; white-space: pre-wrap; }
+    .err { color: #f87171; font-size: 13px; margin-bottom: 10px; }
+    .ok { color: #4ade80; font-size: 13px; margin-bottom: 10px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- ÉCRAN DE CONNEXION STAFF -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#080c17] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-card border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-6">
-      <div>
-        <h1 class="text-lg font-extrabold text-white">CONNEXION <span class="text-blue-500">STAFF</span></h1>
-        <p class="text-xs text-slate-400">Panel Anti-Cheat FiveM</p>
-      </div>
-
-      <div id="loginError" class="hidden px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300"></div>
-
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
-          <input id="loginUser" type="text" required placeholder="admin"
-                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
-          <input id="loginPass" type="password" required placeholder="••••••••"
-                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-        </div>
-        <button id="loginSubmitBtn" type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-          Se connecter
-        </button>
-      </form>
-    </div>
+  <div id="loginBox" class="box">
+    <h2 style="margin-top:0">Connexion Staff</h2>
+    <div id="loginMsg" class="err"></div>
+    <form onsubmit="login(event)">
+      <input id="user" type="text" placeholder="Identifiant" required />
+      <input id="pass" type="password" placeholder="Mot de passe" required />
+      <button type="submit" style="width:100%">Se connecter</button>
+    </form>
   </div>
 
-  <!-- PANEL PRINCIPAL -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 lg:px-8 py-3.5">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="font-extrabold text-lg text-white">SCAN <span class="text-blue-500">PC</span></span>
-          <span id="staffBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Staff</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
-            <span class="pl-3 text-xs text-slate-500 font-mono">#</span>
-            <input id="codeInput" type="text" maxlength="16" placeholder="AZAZ-1212"
-                   onkeydown="if(event.key==='Enter') loadFromApi()"
-                   class="bg-transparent px-2.5 py-1.5 text-sm font-mono uppercase text-white focus:outline-none w-36" />
-            <button id="loadCodeBtn" onclick="loadFromApi()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
-              Charger
-            </button>
-          </div>
-
-          <button onclick="generateKeys()" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 text-xs font-semibold px-3 py-2 rounded-lg border border-indigo-500/30 cursor-pointer">
-            + 20 Clés
-          </button>
-
-          <button onclick="viewAllKeys()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer">
-            Voir Clés
-          </button>
-
-          <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700">
-            <span>Importer</span>
-            <input id="fileInput" type="file" accept=".json,.txt" class="hidden" onchange="handleFileImport(event)" />
-          </label>
-
-          <button onclick="exportReportTxt()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 cursor-pointer">
-            Exporter .TXT
-          </button>
-
-          <button onclick="logoutStaff()" class="bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold px-3 py-2 rounded-lg border border-red-500/30 cursor-pointer">
-            Déconnexion
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <div id="statusToast" class="hidden max-w-7xl mx-auto w-full px-4 lg:px-8 mt-4">
-      <div id="statusToastInner" class="px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between"></div>
+  <div id="panelBox" class="panel" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <h2>SCAN PC - Panel</h2>
+      <button onclick="logout()" style="background:#991b1b">Déconnexion</button>
     </div>
 
-    <main class="flex-1 max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 space-y-6">
-      <section class="bg-card border border-slate-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="flex items-center gap-4">
-          <div id="verdictBadge" class="px-4 py-2.5 rounded-xl font-extrabold text-base border">SUSPECT</div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 id="pcTitle" class="text-xl font-bold text-white">DESKTOP-FIVEM99</h2>
-              <span id="userPill" class="px-2.5 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300">Session : Joueur</span>
-              <span id="adminPill" class="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-400">Admin : Oui</span>
-              <span id="demoPill" class="px-2.5 py-0.5 rounded text-xs font-medium bg-amber-500/10 text-amber-400">Mode Démo</span>
-            </div>
-            <p id="sysSubtitle" class="text-xs text-slate-400 mt-1">Windows 11 Pro • Scan prêt</p>
-          </div>
-        </div>
+    <div class="row">
+      <input id="codeInput" type="text" placeholder="AAWQ1211" />
+      <button onclick="loadScan()">Charger</button>
+      <input type="file" accept=".json,.txt" onchange="importFile(event)" style="width:auto;padding:7px" />
+    </div>
 
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-          <div class="bg-red-500/10 border border-red-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statHigh" class="text-lg font-extrabold text-red-400">0</div>
-            <div class="text-[11px] text-red-300/80">Grave</div>
-          </div>
-          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statMed" class="text-lg font-extrabold text-amber-400">0</div>
-            <div class="text-[11px] text-amber-300/80">À vérifier</div>
-          </div>
-          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl px-3 py-2 text-center">
-            <div id="statLow" class="text-lg font-extrabold text-sky-400">0</div>
-            <div class="text-[11px] text-sky-300/80">Info</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2 text-center">
-            <div id="statUp" class="text-lg font-bold text-slate-200">0m</div>
-            <div class="text-[11px] text-slate-400">Uptime</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2 text-center">
-            <div id="statRan" class="text-lg font-bold text-slate-200">0</div>
-            <div class="text-[11px] text-slate-400">Lancés</div>
-          </div>
-          <div class="bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2 text-center">
-            <div id="statDel" class="text-lg font-bold text-rose-300">0</div>
-            <div class="text-[11px] text-slate-400">Supprimés</div>
-          </div>
-        </div>
-      </section>
-
-      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-800">
-        <button onclick="switchTab('alerts')" id="tab-alerts" class="tab-btn active px-4 py-2.5 rounded-t-lg text-sm font-semibold cursor-pointer">
-          Alertes <span id="badge-alerts" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">0</span>
-        </button>
-        <button onclick="switchTab('runs')" id="tab-runs" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 cursor-pointer">
-          Chronologie <span id="badge-runs" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-        <button onclick="switchTab('deleted')" id="tab-deleted" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 cursor-pointer">
-          Supprimés <span id="badge-deleted" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-        <button onclick="switchTab('raw')" id="tab-raw" class="tab-btn px-4 py-2.5 rounded-t-lg text-sm font-semibold text-slate-400 cursor-pointer">
-          Rapport Brut (.txt)
-        </button>
-      </nav>
-
-      <section id="panel-alerts" class="tab-panel space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button onclick="setAlertFilter('ALL')" id="af-ALL" class="bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Tout</button>
-            <button onclick="setAlertFilter('ELEVE')" id="af-ELEVE" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Grave</button>
-            <button onclick="setAlertFilter('MOYEN')" id="af-MOYEN" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">À vérifier</button>
-            <button onclick="setAlertFilter('FAIBLE')" id="af-FAIBLE" class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Info</button>
-          </div>
-          <input id="alertSearch" oninput="renderAlerts()" type="text" placeholder="Filtrer..."
-                 class="bg-card border border-slate-700 rounded-lg px-3.5 py-1.5 text-sm text-white w-full sm:w-64" />
-        </div>
-        <div id="alertsContainer" class="space-y-2.5"></div>
-      </section>
-
-      <section id="panel-runs" class="tab-panel hidden">
-        <div class="bg-card border border-slate-800 rounded-xl overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/70 text-slate-400">
-                <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Programme</th>
-                <th class="py-3 px-4">Chemin</th>
-              </tr>
-            </thead>
-            <tbody id="runsTableBody" class="divide-y divide-slate-800/60"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="panel-deleted" class="tab-panel hidden">
-        <div class="bg-card border border-slate-800 rounded-xl overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/70 text-slate-400">
-                <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Fichier</th>
-                <th class="py-3 px-4">Dossier</th>
-              </tr>
-            </thead>
-            <tbody id="delTableBody" class="divide-y divide-slate-800/60"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="panel-raw" class="tab-panel hidden space-y-3">
-        <div class="flex justify-end">
-          <button onclick="copyRawReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
-            Copier le texte
-          </button>
-        </div>
-        <pre id="rawReportBox" class="bg-[#050811] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto max-h-[600px] whitespace-pre-wrap"></pre>
-      </section>
-    </main>
+    <div id="statusMsg" class="ok"></div>
+    <h3 id="scanTitle">Aucun rapport chargé</h3>
+    <pre id="reportOutput">Entre un code (ex: AAWQ1211) ou importe un fichier .json / .txt.</pre>
   </div>
 
   <script>
-    const API_BASE = window.location.origin.startsWith('http')
+    const API = window.location.origin.startsWith('http')
       ? window.location.origin
       : 'https://scan-api-d2ij.onrender.com';
 
-    const DEMO_DATA = {
-      isDemo: true,
-      code: 'DEMO-2026',
-      verdict: 'SUSPECT',
-      counts: { high: 1, med: 0, low: 0 },
-      meta: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', admin: true, upMin: 120, ran7: 12, del: 1 },
-      data: {
-        info: { pc: 'DESKTOP-FIVEM99', user: 'Joueur', win: 'Windows 11', admin: true, up: 120, ran7: 12, del: 1 },
-        alerts: [{ l: 'ELEVE', n: 'loader_x64.exe', r: 'Exemple de détection en mode démo', p: 'C:\\Users\\Joueur\\Downloads\\loader_x64.exe' }],
-        runs: [{ t: Date.now() - 600000, n: 'FiveM.exe', p: 'C:\\Users\\Joueur\\AppData\\Local\\FiveM\\FiveM.exe' }],
-        deleted: [{ t: Date.now() - 300000, n: 'loader_x64.exe', f: 'C:\\Users\\Joueur\\Downloads' }]
-      },
-      reportText: 'Mode démo actif.'
-    };
-
-    let currentScan = structuredClone(DEMO_DATA);
-    let currentAlertFilter = 'ALL';
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    function fmtDate(ms) {
-      if (!ms || ms <= 0) return '-';
-      const d = new Date(ms);
-      return isNaN(d.getTime()) ? '-' : d.toLocaleString('fr-FR');
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('statusToast');
-      const inner = document.getElementById('statusToastInner');
-      box.classList.remove('hidden');
-      const cls = type === 'error'
-        ? 'bg-red-500/10 border-red-500/30 text-red-200'
-        : type === 'success'
-          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-          : 'bg-blue-500/10 border-blue-500/30 text-blue-200';
-      inner.className = `px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between ${cls}`;
-      inner.innerHTML = `<span>${esc(msg)}</span><button onclick="document.getElementById('statusToast').classList.add('hidden')" class="ml-4 cursor-pointer">✕</button>`;
-    }
-
-    async function handleLogin(e) {
+    async function login(e) {
       e.preventDefault();
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const btn = document.getElementById('loginSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Connexion...';
+      document.getElementById('loginMsg').textContent = '';
+      const username = document.getElementById('user').value.trim();
+      const password = document.getElementById('pass').value;
       try {
-        const res = await fetch(`${API_BASE}/api/staff-login`, {
+        const r = await fetch(`${API}/api/staff-login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Connexion refusée.');
-        localStorage.setItem('staff_logged_user', data.username || username);
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        document.getElementById('staffBadge').textContent = `Staff : ${data.username || username}`;
-        renderAll();
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || 'Erreur');
+        localStorage.setItem('staff_ok', '1');
+        showPanel();
       } catch (err) {
-        const box = document.getElementById('loginError');
-        box.textContent = err.message;
-        box.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Se connecter';
+        document.getElementById('loginMsg').textContent = err.message;
       }
     }
 
-    function logoutStaff() {
-      localStorage.removeItem('staff_logged_user');
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+    function showPanel() {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('panelBox').style.display = 'block';
     }
 
-    async function loadFromApi() {
-      const code = (document.getElementById('codeInput').value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      if (!code) return showToast('Entre un code.', 'error');
-      const btn = document.getElementById('loadCodeBtn');
-      btn.disabled = true;
-      btn.textContent = '...';
+    function logout() {
+      localStorage.removeItem('staff_ok');
+      document.getElementById('panelBox').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+    }
+
+    async function loadScan() {
+      const code = document.getElementById('codeInput').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      const msg = document.getElementById('statusMsg');
+      msg.className = 'ok';
+      msg.textContent = '';
       try {
-        const res = await fetch(`${API_BASE}/api/scan/${encodeURIComponent(code)}`);
-        const data = await res.json();
-        if (!res.ok || !data.ok || !data.scan) throw new Error(data.error || 'Rapport introuvable.');
-        currentScan = { ...data.scan, isDemo: false };
-        renderAll();
-        showToast(`Scan ${currentScan.code || code} chargé.`, 'success');
+        const r = await fetch(`${API}/api/scan/${encodeURIComponent(code)}`);
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || 'Introuvable');
+        document.getElementById('scanTitle').textContent = `Rapport ${d.scan.code} (${d.scan.verdict})`;
+        document.getElementById('reportOutput').textContent = d.scan.reportText || JSON.stringify(d.scan, null, 2);
+        msg.textContent = 'Rapport chargé.';
       } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Charger';
+        msg.className = 'err';
+        msg.textContent = err.message;
       }
     }
 
-    async function generateKeys() {
-      try {
-        const res = await fetch(`${API_BASE}/api/keys/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ count: 20 })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur génération clés.');
-        currentScan.reportText = `=== ${data.count} NOUVELLES CLÉS GÉNÉRÉES ===\n\n${data.keys.join('\n')}`;
-        renderRaw();
-        switchTab('raw');
-        showToast(`${data.count} nouvelles clés générées.`, 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function viewAllKeys() {
-      try {
-        const res = await fetch(`${API_BASE}/api/keys`);
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error('Impossible de lire les clés.');
-        currentScan.reportText = `=== ${data.count} CLÉS ACTIVES SUR LE SERVEUR ===\n\n${data.keys.join('\n')}`;
-        renderRaw();
-        switchTab('raw');
-        showToast(`${data.count} clés affichées.`, 'info');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function handleFileImport(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
+    function importFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const txt = String(reader.result || '');
-        try {
-          const parsed = JSON.parse(txt);
-          currentScan = {
-            isDemo: false,
-            code: parsed.code || file.name,
-            verdict: parsed.verdict || 'ANALYSÉ',
-            counts: parsed.counts || { high: 0, med: 0, low: 0 },
-            meta: parsed.meta || {},
-            data: parsed.data || parsed,
-            reportText: parsed.reportText || JSON.stringify(parsed, null, 2)
-          };
-          renderAll();
-          showToast('Fichier JSON importé.', 'success');
-        } catch {
-          currentScan.isDemo = false;
-          currentScan.reportText = txt;
-          renderRaw();
-          switchTab('raw');
-          showToast('Fichier texte importé.', 'info');
-        }
+        document.getElementById('scanTitle').textContent = `Fichier : ${f.name}`;
+        document.getElementById('reportOutput').textContent = String(reader.result || '');
       };
-      reader.readAsText(file);
-      e.target.value = '';
+      reader.readAsText(f);
     }
 
-    function exportReportTxt() {
-      const blob = new Blob([currentScan.reportText || ''], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rapport-${(currentScan.code || 'scan').toLowerCase()}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
+    if (localStorage.getItem('staff_ok') === '1') {
+      showPanel();
     }
-
-    function copyRawReport() {
-      navigator.clipboard?.writeText(document.getElementById('rawReportBox').textContent || '');
-      showToast('Copié.', 'success');
-    }
-
-    function switchTab(name) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'text-white'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${name}`)?.classList.add('active', 'text-white');
-      document.getElementById(`panel-${name}`)?.classList.remove('hidden');
-    }
-
-    function setAlertFilter(f) {
-      currentAlertFilter = f;
-      ['ALL', 'ELEVE', 'MOYEN', 'FAIBLE'].forEach(k => {
-        const el = document.getElementById(`af-${k}`);
-        el.className = k === f
-          ? 'bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer'
-          : 'bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer';
-      });
-      renderAlerts();
-    }
-
-    function renderAll() {
-      const s = currentScan || DEMO_DATA;
-      const d = s.data || {};
-      const info = d.info || {};
-      const meta = s.meta || {};
-      const alerts = Array.isArray(d.alerts) ? d.alerts : [];
-      const runs = Array.isArray(d.runs) ? d.runs : [];
-      const deleted = Array.isArray(d.deleted) ? d.deleted : [];
-
-      const high = s.counts?.high ?? alerts.filter(a => a.l === 'ELEVE').length;
-      const med = s.counts?.med ?? alerts.filter(a => a.l === 'MOYEN').length;
-      const low = s.counts?.low ?? alerts.filter(a => a.l === 'FAIBLE').length;
-
-      const verdict = (s.verdict || (high > 0 ? 'SUSPECT' : 'PROPRE')).toUpperCase();
-      const vBadge = document.getElementById('verdictBadge');
-      vBadge.textContent = verdict;
-      vBadge.className = (verdict.includes('SUSPECT') || high > 0)
-        ? 'px-4 py-2.5 rounded-xl font-extrabold text-base border bg-red-500/15 text-red-300 border-red-500/40'
-        : 'px-4 py-2.5 rounded-xl font-extrabold text-base border bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
-
-      document.getElementById('pcTitle').textContent = info.pc || meta.pc || 'PC INCONNU';
-      document.getElementById('userPill').textContent = `Session : ${info.user || meta.user || '-'}`;
-      document.getElementById('adminPill').textContent = `Admin : ${(info.admin ?? meta.admin) ? 'Oui' : 'Non'}`;
-      document.getElementById('demoPill').textContent = s.isDemo ? 'Mode Démo' : `Code : ${s.code || '-'}`;
-      document.getElementById('sysSubtitle').textContent = `${info.win || 'Windows'} • ${fmtDate(s.receivedAt || Date.now())}`;
-
-      document.getElementById('statHigh').textContent = high;
-      document.getElementById('statMed').textContent = med;
-      document.getElementById('statLow').textContent = low;
-      document.getElementById('statUp').textContent = `${info.up ?? meta.upMin ?? 0}m`;
-      document.getElementById('statRan').textContent = info.ran7 ?? meta.ran7 ?? runs.length;
-      document.getElementById('statDel').textContent = info.del ?? meta.del ?? deleted.length;
-
-      document.getElementById('badge-alerts').textContent = alerts.length;
-      document.getElementById('badge-runs').textContent = runs.length;
-      document.getElementById('badge-deleted').textContent = deleted.length;
-
-      renderAlerts();
-      renderRuns();
-      renderDeleted();
-      renderRaw();
-    }
-
-    function renderAlerts() {
-      const q = (document.getElementById('alertSearch').value || '').toLowerCase().trim();
-      const alerts = Array.isArray(currentScan?.data?.alerts) ? currentScan.data.alerts : [];
-      const list = alerts.filter(a => {
-        if (currentAlertFilter !== 'ALL' && a.l !== currentAlertFilter) return false;
-        if (!q) return true;
-        return [a.n, a.r, a.p].some(x => String(x || '').toLowerCase().includes(q));
-      });
-      const el = document.getElementById('alertsContainer');
-      if (!list.length) {
-        el.innerHTML = `<div class="bg-card border border-slate-800 rounded-xl p-5 text-xs text-slate-400">Aucune alerte.</div>`;
-        return;
-      }
-      el.innerHTML = list.map(a => `
-        <div class="bg-card border border-slate-800 rounded-xl p-4 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/15 text-red-300">${esc(a.l || 'INFO')}</span>
-            <span class="font-bold text-sm text-white">${esc(a.n || 'Élément')}</span>
-          </div>
-          <p class="text-xs text-slate-300">${esc(a.r || '')}</p>
-          ${a.p ? `<div class="text-[11px] font-mono text-slate-400 break-all">${esc(a.p)}</div>` : ''}
-        </div>
-      `).join('');
-    }
-
-    function renderRuns() {
-      const runs = Array.isArray(currentScan?.data?.runs) ? currentScan.data.runs : [];
-      const tbody = document.getElementById('runsTableBody');
-      if (!runs.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-5 px-4 text-center text-slate-400">Aucune exécution.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = runs.map(r => `
-        <tr>
-          <td class="py-3 px-4 font-mono text-slate-300">${fmtDate(r.t)}</td>
-          <td class="py-3 px-4 font-semibold text-white">${esc(r.n || '-')}</td>
-          <td class="py-3 px-4 font-mono text-slate-400 break-all">${esc(r.p || '-')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderDeleted() {
-      const deleted = Array.isArray(currentScan?.data?.deleted) ? currentScan.data.deleted : [];
-      const tbody = document.getElementById('delTableBody');
-      if (!deleted.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-5 px-4 text-center text-slate-400">Aucun fichier supprimé.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = deleted.map(item => `
-        <tr>
-          <td class="py-3 px-4 font-mono text-slate-300">${fmtDate(item.t)}</td>
-          <td class="py-3 px-4 font-semibold text-rose-300">${esc(item.n || '-')}</td>
-          <td class="py-3 px-4 font-mono text-slate-400 break-all">${esc(item.f || '-')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderRaw() {
-      document.getElementById('rawReportBox').textContent = currentScan?.reportText || '';
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem('staff_logged_user');
-      if (saved) {
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        document.getElementById('staffBadge').textContent = `Staff : ${saved}`;
-        renderAll();
-      }
-    });
   </script>
 </body>
 </html>
