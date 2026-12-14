@@ -1,148 +1,386 @@
 const express = require('express');
+const cors = require('cors');
+const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+app.use(cors());
+app.use(express.json({ limit: '15mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
-const STAFF_USER = process.env.STAFF_USER || 'admin';
-const STAFF_PASS = process.env.STAFF_PASS || '1234';
+// =========================================================================
+// CONFIGURATION PAYPAL
+// =========================================================================
+const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID || '';
+const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET || '';
+const PAYPAL_MODE = process.env.PAYPAL_MODE === 'live' ? 'live' : 'sandbox';
+const PAYPAL_API_BASE = PAYPAL_MODE === 'live'
+  ? 'https://api-m.paypal.com'
+  : 'https://api-m.sandbox.paypal.com';
 
-const DISCORD_WEBHOOK_URL =
-  process.env.DISCORD_WEBHOOK_URL ||
-  'https://discord.com/api/webhooks/1580297811927240704/xsI3I4x4ZjCWJhxoUS1FKuXfaEH9C9IF6l650R8hfM6C8MqvAoFVvH5UkvkugwbWhTxK';
+const PLANS = {
+  starter:  { name: 'Starter (1 Mois)',           price: '9.99',  currency: 'EUR', days: 30 },
+  pro:      { name: 'Serveur RP (3 Mois)',         price: '24.99', currency: 'EUR', days: 90 },
+  lifetime: { name: 'Lifetime / Network (À vie)',  price: '49.99', currency: 'EUR', days: 36500 }
+};
 
-const KEYS = new Set([
-  'AAWQ1211',
-  'ASAS-1212', 'ASAS1212',
-  'AZAZ-1212', 'AZAZ1212',
-  'K7M3-P9X2', 'R4N8-W6T5', 'B2Y9-H5C7', 'V8Q3-L4M6', 'Z5T7-N2K9',
-  'D9X4-J8R3', 'F3C6-W7P4', 'M6L2-Y9H8', 'X8B5-Q3V7', 'N4K9-T6D2',
-  'P7W3-R5M8', 'Y2H8-C4X6', 'Q9V5-J3L7', 'T6D2-B8N4', 'W3F9-K7P5',
-  'H5M4-Y2R8', 'C8X7-V6T3', 'L2N6-Q9D5', 'J4R8-W3B7', 'K9P5-H7Y2'
-]);
+// =========================================================================
+// STOCKAGE + CLÉS INITIALES GARANTIES
+// =========================================================================
+const DB_FILE = path.join(__dirname, 'store.json');
 
-const scans = {};
+const SEED_KEYS = [
+  'SCAN-TEST-2026-DEMO',
+  'PRO-STAFF-2026-VIP1',
+  'LIFE-ADMIN-2026-FULL'
+];
 
-app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
-
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
-});
-
-function cleanCode(raw = '') {
-  return String(raw).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+function normalizeKey(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
 }
 
-function formatCode(c) {
-  return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+function normalizeUser(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase();
 }
 
-async function notifyDiscord(scan) {
-  if (!DISCORD_WEBHOOK_URL) return;
-
-  const pc = scan.data?.info?.pc || scan.meta?.pc || 'PC inconnu';
-  const user = scan.data?.info?.user || scan.meta?.user || 'Inconnu';
-  const verdict = scan.verdict || 'ANALYSE';
-
-  const payload = {
-    username: 'SCAN PC Bot',
-    embeds: [
-      {
-        title: `Rapport reçu — ${scan.code}`,
-        color: verdict.toUpperCase().includes('SUSPECT') ? 0xef4444 : 0x22c55e,
-        fields: [
-          { name: 'Code', value: `\`${scan.code}\``, inline: true },
-          { name: 'Verdict', value: `**${verdict}**`, inline: true },
-          { name: 'PC / Session', value: `${pc} (${user})`, inline: false }
-        ],
-        description: 'Panel : https://scan-api-d2ij.onrender.com/',
-        timestamp: new Date().toISOString()
-      }
-    ]
-  };
-
+function loadStore() {
+  let parsed = {};
   try {
-    await fetch(DISCORD_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-  } catch (err) {
-    console.error('Erreur webhook Discord :', err.message);
-  }
-}
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true });
-});
-
-app.post('/api/staff-login', (req, res) => {
-  const { username, password } = req.body || {};
-  if (username === STAFF_USER && password === STAFF_PASS) {
-    return res.json({ ok: true, username });
-  }
-  return res.status(401).json({ ok: false, error: 'Identifiants invalides' });
-});
-
-function verifyHandler(req, res) {
-  const raw = String(req.body?.code || req.body?.key || req.query?.code || req.query?.key || '').trim().toUpperCase();
-  const c = cleanCode(raw);
-  const f = formatCode(c);
-  const valid = c.length >= 6 && (KEYS.has(raw) || KEYS.has(c) || KEYS.has(f));
-  if (!valid) {
-    return res.status(403).json({ ok: false, valid: false, error: 'Code invalide' });
-  }
-  return res.json({ ok: true, valid: true, code: f });
-}
-
-app.post('/api/verify-key', verifyHandler);
-app.get('/api/verify-key', verifyHandler);
-app.post('/api/check', verifyHandler);
-app.get('/api/check', verifyHandler);
-
-async function uploadHandler(req, res) {
-  const body = req.body || {};
-  const rawCode = String(body.code || body.key || body.scanCode || '').trim().toUpperCase();
-  const c = cleanCode(rawCode);
-  if (!c) {
-    return res.status(400).json({ ok: false, error: 'Code manquant' });
+    if (fs.existsSync(DB_FILE)) {
+      parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) || {};
+    }
+  } catch (_) {
+    parsed = {};
   }
 
-  const f = formatCode(c);
-  const scan = {
-    code: f,
-    receivedAt: Date.now(),
-    verdict: body.verdict || 'ANALYSE',
-    reportText: body.reportText || body.rawText || JSON.stringify(body, null, 2),
-    data: body.data || body
+  const store = {
+    keys: parsed.keys || {},
+    users: parsed.users || {},
+    sessions: parsed.sessions || {},
+    orders: parsed.orders || {},
+    scans: parsed.scans || {}
   };
 
-  scans[c] = scan;
-  await notifyDiscord(scan);
-  return res.json({ ok: true, code: f });
+  // Garantit que les clés de démarrage existent toujours
+  let mutated = false;
+  for (const k of SEED_KEYS) {
+    if (!store.keys[k]) {
+      store.keys[k] = {
+        key: k,
+        planId: k.startsWith('LIFE') ? 'lifetime' : k.startsWith('PRO') ? 'pro' : 'starter',
+        payerEmail: 'seed@scanpc.local',
+        orderId: `SEED-${k}`,
+        clientUuid: null,
+        ownerUsername: null,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 36500 * 86400000
+      };
+      mutated = true;
+    }
+  }
+
+  if (mutated) {
+    saveStore(store);
+  }
+
+  return store;
 }
 
-app.post('/api/scan', uploadHandler);
-app.post('/api/upload-scan', uploadHandler);
-app.post('/api/report', uploadHandler);
+function saveStore(store) {
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch (_) {}
+}
 
-app.get('/api/scan/:code', (req, res) => {
-  const c = cleanCode(req.params.code);
-  if (!scans[c]) {
-    return res.status(404).json({ ok: false, error: 'Aucun rapport pour ce code' });
+function generateLicenseKey(planId = 'pro') {
+  const prefix = planId === 'lifetime' ? 'LIFE' : planId === 'pro' ? 'PRO' : 'SCAN';
+  const p1 = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const p2 = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const p3 = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `${prefix}-${p1}-${p2}-${p3}`;
+}
+
+function hashPassword(pwd) {
+  return crypto.createHash('sha256').update(String(pwd)).digest('hex');
+}
+
+function createSessionRecord(store, username, key, clientUuid) {
+  const token = crypto.randomUUID();
+  const sessionUuid = crypto.randomUUID();
+  store.sessions[token] = {
+    token,
+    username,
+    key,
+    sessionUuid,
+    clientUuid: clientUuid || null,
+    createdAt: Date.now()
+  };
+  saveStore(store);
+  return { token, sessionUuid };
+}
+
+function requireAuth(req, res, next) {
+  const token = String(req.headers['x-auth-token'] || '').trim();
+  const sessionUuid = String(req.headers['x-session-uuid'] || '').trim();
+
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'Token manquant. Veuillez vous connecter.' });
   }
-  return res.json({ ok: true, scan: scans[c] });
+
+  const store = loadStore();
+  const session = store.sessions[token];
+  if (!session) {
+    return res.status(401).json({ ok: false, error: 'Session expirée ou invalide.' });
+  }
+
+  if (sessionUuid && session.sessionUuid && sessionUuid !== session.sessionUuid) {
+    return res.status(403).json({ ok: false, error: 'UUID de session invalide.' });
+  }
+
+  const keyObj = store.keys[session.key];
+  if (!keyObj || Date.now() > keyObj.expiresAt) {
+    return res.status(403).json({ ok: false, error: 'Clé expirée ou introuvable.' });
+  }
+
+  req.session = session;
+  req.keyObj = keyObj;
+  next();
+}
+
+// =========================================================================
+// API PAYPAL
+// =========================================================================
+async function getPaypalAccessToken() {
+  if (!PAYPAL_CLIENT_ID || !PAYPAL_CLIENT_SECRET) {
+    throw new Error('PAYPAL_CLIENT_ID ou PAYPAL_CLIENT_SECRET manquant sur le serveur.');
+  }
+  const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`).toString('base64');
+  const res = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=client_credentials'
+  });
+  const data = await res.json();
+  if (!res.ok || !data.access_token) {
+    throw new Error('Échec d’authentification avec l’API PayPal.');
+  }
+  return data.access_token;
+}
+
+app.get('/api/paypal/config', (req, res) => {
+  if (!PAYPAL_CLIENT_ID) {
+    return res.status(500).json({ ok: false, error: 'PayPal non configuré sur le serveur.' });
+  }
+  res.json({ ok: true, clientId: PAYPAL_CLIENT_ID, currency: 'EUR', mode: PAYPAL_MODE });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log('Serveur démarré sur le port', PORT);
+app.post('/api/paypal/create-order', async (req, res) => {
+  try {
+    const { planId, clientUuid } = req.body || {};
+    const plan = PLANS[planId];
+    if (!plan) return res.status(400).json({ ok: false, error: 'Offre invalide.' });
+
+    const accessToken = await getPaypalAccessToken();
+    const orderRes = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        intent: 'CAPTURE',
+        purchase_units: [{
+          description: `SCAN PC - ${plan.name}`,
+          custom_id: `${planId}:${clientUuid || 'web'}`,
+          amount: {
+            currency_code: plan.currency,
+            value: plan.price
+          }
+        }]
+      })
+    });
+    const orderData = await orderRes.json();
+    if (!orderRes.ok || !orderData.id) {
+      return res.status(502).json({ ok: false, error: 'Impossible de créer la commande PayPal.' });
+    }
+    res.json({ ok: true, orderId: orderData.id });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
+
+app.post('/api/paypal/capture-order', async (req, res) => {
+  try {
+    const { orderId, planId, clientUuid } = req.body || {};
+    if (!orderId) return res.status(400).json({ ok: false, error: 'orderId manquant.' });
+
+    const store = loadStore();
+    if (store.orders[orderId]) {
+      return res.json({ ok: true, key: store.orders[orderId].key, alreadyCaptured: true });
+    }
+
+    const accessToken = await getPaypalAccessToken();
+    const capRes = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    const capData = await capRes.json();
+    if (!capRes.ok || capData.status !== 'COMPLETED') {
+      return res.status(400).json({ ok: false, error: 'Le paiement PayPal n’a pas été complété.' });
+    }
+
+    const plan = PLANS[planId] || PLANS.pro;
+    const key = generateLicenseKey(planId);
+    const payerEmail = capData.payer?.email_address || '';
+
+    store.keys[key] = {
+      key,
+      planId: planId || 'pro',
+      payerEmail,
+      orderId,
+      clientUuid: clientUuid || null,
+      ownerUsername: null,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + plan.days * 86400000
+    };
+    store.orders[orderId] = { key, createdAt: Date.now(), payerEmail };
+    saveStore(store);
+
+    return res.json({ ok: true, key, payerEmail });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// =========================================================================
+// CRÉATION DE COMPTE, CONNEXION & VÉRIFICATION (CLÉS + UUID)
+// =========================================================================
+app.post('/api/register', (req, res) => {
+  const { username, password, key, clientUuid } = req.body || {};
+  const cleanUser = normalizeUser(username);
+  const cleanPass = String(password || '');
+  const cleanKey = normalizeKey(key);
+
+  if (!cleanUser || !cleanPass || !cleanKey) {
+    return res.status(400).json({ ok: false, error: 'Identifiant, mot de passe et clé sont requis.' });
+  }
+
+  const store = loadStore();
+  if (store.users[cleanUser]) {
+    return res.status(409).json({ ok: false, error: 'Cet identifiant existe déjà. Cliquez sur Connexion.' });
+  }
+
+  const keyObj = store.keys[cleanKey];
+  if (!keyObj) {
+    return res.status(403).json({
+      ok: false,
+      error: `Clé "${cleanKey}" introuvable. Utilisez une clé achetée ou une clé valide (ex: SCAN-TEST-2026-DEMO).`
+    });
+  }
+
+  if (Date.now() > keyObj.expiresAt) {
+    return res.status(403).json({ ok: false, error: 'Cette clé a expiré.' });
+  }
+
+  if (keyObj.ownerUsername && keyObj.ownerUsername !== cleanUser) {
+    return res.status(403).json({ ok: false, error: 'Cette clé est déjà associée à un autre compte.' });
+  }
+
+  keyObj.ownerUsername = cleanUser;
+  store.users[cleanUser] = {
+    username: cleanUser,
+    passwordHash: hashPassword(cleanPass),
+    key: cleanKey,
+    createdAt: Date.now()
+  };
+
+  const { token, sessionUuid } = createSessionRecord(store, cleanUser, cleanKey, clientUuid);
+  return res.json({
+    ok: true,
+    token,
+    sessionUuid,
+    username: cleanUser,
+    key: cleanKey
+  });
+});
+
+app.post('/api/login', (req, res) => {
+  const { username, password, key, clientUuid } = req.body || {};
+  const cleanUser = normalizeUser(username);
+  const cleanPass = String(password || '');
+  const cleanKey = normalizeKey(key);
+
+  if (!cleanUser || !cleanPass || !cleanKey) {
+    return res.status(400).json({ ok: false, error: 'Identifiant, mot de passe et clé sont requis.' });
+  }
+
+  const store = loadStore();
+  const user = store.users[cleanUser];
+  if (!user || user.passwordHash !== hashPassword(cleanPass)) {
+    return res.status(401).json({ ok: false, error: 'Identifiant ou mot de passe incorrect.' });
+  }
+
+  const keyObj = store.keys[cleanKey];
+  if (!keyObj) {
+    return res.status(403).json({ ok: false, error: `Clé "${cleanKey}" invalide ou inexistante.` });
+  }
+
+  if (Date.now() > keyObj.expiresAt) {
+    return res.status(403).json({ ok: false, error: 'Cette clé a expiré.' });
+  }
+
+  // Lie automatiquement la clé si elle n'avait pas encore de propriétaire
+  if (!keyObj.ownerUsername) {
+    keyObj.ownerUsername = cleanUser;
+  } else if (keyObj.ownerUsername !== cleanUser) {
+    return res.status(403).json({ ok: false, error: 'Cette clé appartient à un autre compte.' });
+  }
+
+  const { token, sessionUuid } = createSessionRecord(store, cleanUser, cleanKey, clientUuid);
+  return res.json({
+    ok: true,
+    token,
+    sessionUuid,
+    username: cleanUser,
+    key: cleanKey
+  });
+});
+
+app.get('/api/verify', requireAuth, (req, res) => {
+  return res.json({
+    ok: true,
+    username: req.session.username,
+    key: req.session.key,
+    sessionUuid: req.session.sessionUuid
+  });
+});
+
+app.get('/api/scan', requireAuth, (req, res) => {
+  const code = String(req.query.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!code) return res.status(400).json({ ok: false, msg: 'Code manquant.' });
+
+  const store = loadStore();
+  const scan = store.scans[code];
+  if (!scan) return res.status(404).json({ ok: false, msg: 'Scan introuvable.' });
+
+  return res.json({ ok: true, scan });
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`SCAN PC Server running on port ${PORT}`));
