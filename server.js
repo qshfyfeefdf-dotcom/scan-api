@@ -7,7 +7,10 @@ const PORT = process.env.PORT || 3000;
 const STAFF_USER = process.env.STAFF_USER || 'admin';
 const STAFF_PASS = process.env.STAFF_PASS || '1234';
 
-// Clés / codes autorisés
+const DISCORD_WEBHOOK_URL =
+  process.env.DISCORD_WEBHOOK_URL ||
+  'https://discord.com/api/webhooks/1580297811927240704/xsI3I4x4ZjCWJhxoUS1FKuXfaEH9C9IF6l650R8hfM6C8MqvAoFVvH5UkvkugwbWhTxK';
+
 const KEYS = new Set([
   'AAWQ1211',
   'ASAS-1212', 'ASAS1212',
@@ -37,6 +40,41 @@ function cleanCode(raw = '') {
 
 function formatCode(c) {
   return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+}
+
+async function notifyDiscord(scan) {
+  if (!DISCORD_WEBHOOK_URL) return;
+
+  const pc = scan.data?.info?.pc || scan.meta?.pc || 'PC inconnu';
+  const user = scan.data?.info?.user || scan.meta?.user || 'Inconnu';
+  const verdict = scan.verdict || 'ANALYSE';
+
+  const payload = {
+    username: 'SCAN PC Bot',
+    embeds: [
+      {
+        title: `Rapport reçu — ${scan.code}`,
+        color: verdict.toUpperCase().includes('SUSPECT') ? 0xef4444 : 0x22c55e,
+        fields: [
+          { name: 'Code', value: `\`${scan.code}\``, inline: true },
+          { name: 'Verdict', value: `**${verdict}**`, inline: true },
+          { name: 'PC / Session', value: `${pc} (${user})`, inline: false }
+        ],
+        description: 'Panel : https://scan-api-d2ij.onrender.com/',
+        timestamp: new Date().toISOString()
+      }
+    ]
+  };
+
+  try {
+    await fetch(DISCORD_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.error('Erreur webhook Discord :', err.message);
+  }
 }
 
 app.get('/', (req, res) => {
@@ -71,21 +109,25 @@ app.get('/api/verify-key', verifyHandler);
 app.post('/api/check', verifyHandler);
 app.get('/api/check', verifyHandler);
 
-function uploadHandler(req, res) {
+async function uploadHandler(req, res) {
   const body = req.body || {};
   const rawCode = String(body.code || body.key || body.scanCode || '').trim().toUpperCase();
   const c = cleanCode(rawCode);
   if (!c) {
     return res.status(400).json({ ok: false, error: 'Code manquant' });
   }
+
   const f = formatCode(c);
-  scans[c] = {
+  const scan = {
     code: f,
     receivedAt: Date.now(),
     verdict: body.verdict || 'ANALYSE',
     reportText: body.reportText || body.rawText || JSON.stringify(body, null, 2),
     data: body.data || body
   };
+
+  scans[c] = scan;
+  await notifyDiscord(scan);
   return res.json({ ok: true, code: f });
 }
 
