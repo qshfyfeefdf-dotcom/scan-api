@@ -1,61 +1,52 @@
-const API_BASE = "https://scan-api-d2ij.onrender.com";
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
 
-async function apiRequest(endpoint, options = {}) {
-  const res = await fetch(`${API_BASE}${endpoint}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options
-  });
+const PORT = process.env.PORT || 3000;
+const publicDir = path.join(__dirname, "Public");
+const packsDir = path.join(__dirname, "packs_generes");
 
-  const contentType = res.headers.get("content-type") || "";
-  const data = contentType.includes("application/json")
-    ? await res.json()
-    : await res.text();
+if (!fs.existsSync(packsDir)) {
+  fs.mkdirSync(packsDir, { recursive: true });
+}
 
-  if (!res.ok) {
-    throw new Error(typeof data === "string" ? data : (data.error || `HTTP ${res.status}`));
+const server = http.createServer((req, res) => {
+  if (req.method === "POST" && req.url === "/api/save-pack") {
+    let body = "";
+    req.on("data", (chunk) => { body += chunk; });
+    req.on("end", () => {
+      try {
+        const { packName, manifest, config } = JSON.parse(body || "{}");
+        const safeName = (packName || "mon_pack_fivem").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const outDir = path.join(packsDir, safeName);
+        const dataDir = path.join(outDir, "data");
+
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(path.join(outDir, "fxmanifest.lua"), manifest || "", "utf8");
+        fs.writeFileSync(path.join(dataDir, "pack_config.json"), JSON.stringify(config || {}, null, 2), "utf8");
+
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, message: `Pack '${safeName}' sauvegardé.` }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+    });
+    return;
   }
-  return data;
-}
 
-// 1. Vérifier que l'API répond (adapte /health ou /api/status selon ton backend)
-async function checkApiHealth() {
-  try {
-    const info = await apiRequest("/api/health");
-    logMsg?.("API connectée.");
-    return info;
-  } catch (err) {
-    logMsg?.(`API hors ligne / CORS : ${err.message}`);
-    return null;
-  }
-}
-
-// 2. Charger des styles ou packs depuis l'API (si tu as un endpoint GET)
-async function loadRemotePacks() {
-  try {
-    const packs = await apiRequest("/api/packs");
-    return Array.isArray(packs) ? packs : (packs.items || []);
-  } catch (err) {
-    logMsg?.(`Chargement packs impossible : ${err.message}`);
-    return [];
-  }
-}
-
-// 3. Envoyer / sauvegarder le pack actuel sur l'API
-async function publishPackToApi(packPayload) {
-  return apiRequest("/api/save-pack", {
-    method: "POST",
-    body: JSON.stringify(packPayload)
+  const indexPath = path.join(publicDir, "index.html");
+  fs.readFile(indexPath, (err, content) => {
+    if (err) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Erreur lecture Public/index.html");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(content);
   });
-}
+});
 
-// Exemple d'utilisation avec l'état du panel
-async function syncWithApi(state, manifestText) {
-  const saved = await publishPackToApi({
-    packName: state.packName,
-    style: state.style,
-    manifest: manifestText,
-    config: state
-  });
-  logMsg?.(`Sauvegardé via API : ${saved.path || saved.message || "OK"}`);
-  return saved;
-}
+server.listen(PORT, () => {
+  console.log(`Serveur actif sur le port ${PORT}`);
+});
