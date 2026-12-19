@@ -1,45 +1,61 @@
-const express = require("express");
-const path = require("path");
-const fs = require("fs");
+const API_BASE = "https://scan-api-d2ij.onrender.com";
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+async function apiRequest(endpoint, options = {}) {
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
 
-app.use(express.json({ limit: "5mb" }));
+  const contentType = res.headers.get("content-type") || "";
+  const data = contentType.includes("application/json")
+    ? await res.json()
+    : await res.text();
 
-// Sert le dossier "Public" (avec un P majuscule)
-const publicDir = path.join(__dirname, "Public");
-app.use(express.static(publicDir));
-
-// Dossier où seront enregistrés les packs créés (optionnel)
-const packsDir = path.join(__dirname, "packs_generes");
-if (!fs.existsSync(packsDir)) {
-  fs.mkdirSync(packsDir, { recursive: true });
+  if (!res.ok) {
+    throw new Error(typeof data === "string" ? data : (data.error || `HTTP ${res.status}`));
+  }
+  return data;
 }
 
-// Endpoint pour sauvegarder un pack côté serveur
-app.post("/api/save-pack", (req, res) => {
+// 1. Vérifier que l'API répond (adapte /health ou /api/status selon ton backend)
+async function checkApiHealth() {
   try {
-    const { packName, manifest, config } = req.body || {};
-    const safeName = (packName || "mon_pack_fivem").replace(/[^a-zA-Z0-9_-]/g, "_");
-    const outDir = path.join(packsDir, safeName);
-    const dataDir = path.join(outDir, "data");
-
-    fs.mkdirSync(dataDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, "fxmanifest.lua"), manifest || "", "utf8");
-    fs.writeFileSync(path.join(dataDir, "pack_config.json"), JSON.stringify(config || {}, null, 2), "utf8");
-
-    res.json({ ok: true, message: `Pack '${safeName}' sauvegardé.`, path: outDir });
+    const info = await apiRequest("/api/health");
+    logMsg?.("API connectée.");
+    return info;
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    logMsg?.(`API hors ligne / CORS : ${err.message}`);
+    return null;
   }
-});
+}
 
-// Route principale -> Public/index.html
-app.get("*", (req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
-});
+// 2. Charger des styles ou packs depuis l'API (si tu as un endpoint GET)
+async function loadRemotePacks() {
+  try {
+    const packs = await apiRequest("/api/packs");
+    return Array.isArray(packs) ? packs : (packs.items || []);
+  } catch (err) {
+    logMsg?.(`Chargement packs impossible : ${err.message}`);
+    return [];
+  }
+}
 
-app.listen(PORT, () => {
-  console.log(`Créateur Pack FiveM lancé sur http://localhost:${PORT}`);
-});
+// 3. Envoyer / sauvegarder le pack actuel sur l'API
+async function publishPackToApi(packPayload) {
+  return apiRequest("/api/save-pack", {
+    method: "POST",
+    body: JSON.stringify(packPayload)
+  });
+}
+
+// Exemple d'utilisation avec l'état du panel
+async function syncWithApi(state, manifestText) {
+  const saved = await publishPackToApi({
+    packName: state.packName,
+    style: state.style,
+    manifest: manifestText,
+    config: state
+  });
+  logMsg?.(`Sauvegardé via API : ${saved.path || saved.message || "OK"}`);
+  return saved;
+}
