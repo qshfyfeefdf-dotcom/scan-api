@@ -3,8 +3,18 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
-const publicDir = path.join(__dirname, "Public");
 const packsDir = path.join(__dirname, "packs_generes");
+
+const candidateFiles = [
+  path.join(__dirname, "Public", "index.html"),
+  path.join(__dirname, "public", "index.html"),
+  path.join(__dirname, "index.html"),
+  path.join(__dirname, "src", "index.html")
+];
+
+function findIndexFile() {
+  return candidateFiles.find((p) => fs.existsSync(p)) || null;
+}
 
 if (!fs.existsSync(packsDir)) {
   fs.mkdirSync(packsDir, { recursive: true });
@@ -35,11 +45,17 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const indexPath = path.join(publicDir, "index.html");
+  const indexPath = findIndexFile();
+  if (!indexPath) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("index.html introuvable (vérifiez Public/index.html ou la racine du dépôt).");
+    return;
+  }
+
   fs.readFile(indexPath, (err, content) => {
     if (err) {
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Erreur lecture Public/index.html");
+      res.end("Erreur lecture index.html");
       return;
     }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
