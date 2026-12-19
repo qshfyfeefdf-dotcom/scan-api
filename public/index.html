@@ -1,586 +1,950 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Créateur Pack FiveM — Studio</title>
-<style>
-  :root {
-    --bg: #0c0d10;
-    --panel: #14161b;
-    --panel-2: #1b1e25;
-    --border: #2a2f3a;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --accent: #e11d48;
-    --accent-2: #be123c;
-    --ok: #22c55e;
-    --warn: #eab308;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: radial-gradient(circle at 15% 0%, rgba(225,29,72,.14), transparent 35%), var(--bg);
-    color: var(--text);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .topbar {
-    height: 54px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(18, 20, 26, .95);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 14px;
-  }
-  .brand { display: flex; flex-direction: column; line-height: 1.1; margin-right: 8px; }
-  .brand b { font-size: 14px; color: #fff; }
-  .brand span { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
-  .search {
-    flex: 1; max-width: 340px;
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 7px 11px; font-size: 13px; outline: none;
-  }
-  .pill {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .pill:hover { border-color: #4b5563; }
-  .pill.danger { background: rgba(225,29,72,.18); border-color: rgba(225,29,72,.45); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Créateur Pack FiveM — Studio</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #14161b;
+      --panel-2: #1b1e25;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+      --accent-2: #be123c;
+      --ok: #22c55e;
+      --warn: #eab308;
+    }
 
-  .workspace {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 230px 1fr 350px;
-    min-height: 0;
-  }
-  .sidebar {
-    border-right: 1px solid var(--border);
-    background: var(--panel);
-    overflow-y: auto;
-    padding: 10px;
-  }
-  .nav-group { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 12px 8px 6px; }
-  .nav-item {
-    width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-    color: var(--text); border-radius: 8px; padding: 8px 10px; cursor: pointer;
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px;
-  }
-  .nav-item:hover { background: var(--panel-2); }
-  .nav-item.active { background: rgba(225,29,72,.16); border-color: rgba(225,29,72,.45); }
-  .nav-left { display: flex; flex-direction: column; }
-  .nav-left b { font-size: 12.5px; }
-  .nav-left span { font-size: 10.5px; color: var(--muted); }
-  .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-  .led.warn { background: var(--warn); }
+    * { box-sizing: border-box; }
 
-  .center { overflow-y: auto; padding: 18px; }
-  .hero {
-    background: linear-gradient(125deg, rgba(225,29,72,.22), var(--panel) 55%);
-    border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px;
-  }
-  .hero h1 { margin: 0 0 10px; font-size: 24px; }
-  .steps { margin: 0 0 14px; padding-left: 18px; color: #d1d5db; font-size: 13px; line-height: 1.7; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .btn {
-    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-    border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { background: var(--accent-2); }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(circle at 15% 0%, rgba(225, 29, 72, 0.14), transparent 35%), var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
 
-  .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; }
-  .styles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .style-card {
-    background: radial-gradient(circle at 80% 10%, rgba(225,29,72,.24), var(--panel) 65%);
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer;
-    text-align: left; color: var(--text);
-  }
-  .style-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .style-card b { display: block; font-size: 13.5px; margin-bottom: 3px; }
-  .style-card span { font-size: 11.5px; color: var(--muted); }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
 
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px; margin-bottom: 12px;
-  }
-  .field { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 10px 0; }
-  .field label { font-size: 13px; color: #e5e7eb; }
-  .field .val { font-size: 12px; color: var(--muted); min-width: 56px; text-align: right; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); }
-  select, input[type="color"], input[type="text"] {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 7px 9px; font-size: 12.5px;
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip {
-    font-size: 11px; padding: 4px 8px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--panel-2); color: #d1d5db; cursor: pointer;
-  }
-  .chip.on { border-color: rgba(225,29,72,.7); background: rgba(225,29,72,.2); color: #fff; }
+    /* Topbar */
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 20, 26, 0.96);
+    }
 
-  .preview {
-    border-left: 1px solid var(--border); background: var(--panel);
-    padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-  }
-  .canvas-wrap {
-    position: relative; border-radius: 12px; overflow: hidden;
-    border: 1px solid var(--border); background: #090b0f;
-  }
-  canvas { display: block; width: 100%; height: 185px; cursor: crosshair; }
-  .test-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .test-btn {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 7px; padding: 7px 4px; font-size: 11px; cursor: pointer;
-  }
-  .test-btn.run { background: var(--accent); border-color: var(--accent); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-  .stat b { font-size: 16px; display: block; }
-  .stat span { font-size: 10.5px; color: var(--muted); }
-  .log {
-    height: 74px; overflow-y: auto; background: #0d0f13; border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #cbd5e1;
-  }
-  .hidden { display: none !important; }
-</style>
+    .brand { display: flex; flex-direction: column; line-height: 1.1; margin-right: 6px; }
+    .brand b { font-size: 14px; color: #fff; }
+    .brand span { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+
+    .search {
+      flex: 1;
+      max-width: 340px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .pill:hover { border-color: #4b5563; }
+    .pill.danger { background: rgba(225, 29, 72, 0.18); border-color: rgba(225, 29, 72, 0.5); }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .dot.off { background: #ef4444; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 230px 1fr 350px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .nav-group {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 12px 8px 6px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    .nav-item:hover { background: var(--panel-2); }
+    .nav-item.active { background: rgba(225, 29, 72, 0.16); border-color: rgba(225, 29, 72, 0.45); }
+    .nav-left { display: flex; flex-direction: column; }
+    .nav-left b { font-size: 12.5px; }
+    .nav-left span { font-size: 10.5px; color: var(--muted); }
+    .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .led.warn { background: var(--warn); }
+
+    /* Center */
+    .center { overflow-y: auto; padding: 18px; }
+
+    .hero {
+      background: linear-gradient(125deg, rgba(225, 29, 72, 0.22), var(--panel) 55%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 24px; }
+    .steps { margin: 0 0 14px; padding-left: 18px; color: #d1d5db; font-size: 13px; line-height: 1.7; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #4b5563; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-2); }
+
+    .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; }
+
+    .styles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .style-card {
+      background: radial-gradient(circle at 80% 10%, rgba(225, 29, 72, 0.24), var(--panel) 65%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+    .style-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .style-card b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .style-card span { font-size: 11.5px; color: var(--muted); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .field {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .field label { font-size: 13px; color: #e5e7eb; }
+    .field .val { font-size: 12px; color: var(--muted); min-width: 56px; text-align: right; }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    select, input[type="color"], input[type="text"] {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #d1d5db;
+      cursor: pointer;
+    }
+    .chip.on { border-color: rgba(225, 29, 72, 0.7); background: rgba(225, 29, 72, 0.2); color: #fff; }
+
+    /* Preview */
+    .preview {
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .canvas-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090b0f;
+    }
+    canvas { display: block; width: 100%; height: 185px; cursor: crosshair; }
+
+    .test-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .test-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .test-btn.run { background: var(--accent); border-color: var(--accent); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .stat b { font-size: 16px; display: block; }
+    .stat span { font-size: 10.5px; color: var(--muted); }
+
+    .log {
+      height: 82px;
+      overflow-y: auto;
+      background: #0d0f13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1050px) {
+      html, body { overflow: auto; }
+      .workspace { grid-template-columns: 1fr; height: auto; }
+      .sidebar, .preview { border: none; border-bottom: 1px solid var(--border); }
+      .styles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <b>Créateur Pack FiveM</b>
-      <span>SANG · SONS · HUD · GRAPHISME</span>
-    </div>
-    <input id="searchInput" class="search" placeholder="Chercher un réglage... (Ctrl+F)" />
-    <button class="pill danger" id="modeServerBtn">Pour un serveur</button>
-    <button class="pill" id="simpleModeBtn"><span class="dot"></span> Mode simple</button>
-    <button class="pill" id="savePresetBtn" title="Enregistrer">💾</button>
-    <button class="pill" id="exportJsonBtn" title="Exporter config">📁</button>
-    <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-  </header>
-
-  <div class="workspace">
-    <aside class="sidebar">
-      <div class="nav-group">Accueil</div>
-      <button class="nav-item active" data-tab="home">
-        <div class="nav-left"><b>Accueil</b><span>Styles et résumé</span></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <b>Créateur Pack FiveM</b>
+        <span>SANG · SONS · HUD · GRAPHISME</span>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="Chercher un réglage... (Ctrl+K)" />
+      <button class="pill danger" id="modeServerBtn" type="button">Pour un serveur</button>
+      <button class="pill" id="simpleModeBtn" type="button">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiStatusLabel">Mode simple</span>
       </button>
+      <button class="pill" id="savePresetBtn" type="button" title="Enregistrer un style">💾</button>
+      <button class="pill" id="exportJsonBtn" type="button" title="Exporter JSON">📁</button>
+      <button class="pill" id="importBtnTop" type="button" title="Importer JSON">📥</button>
+      <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+    </header>
 
-      <div class="nav-group">Créer</div>
-      <button class="nav-item" data-tab="blood"><div class="nav-left"><b>Sang (BloodFX)</b><span>Couches, sol, textures</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="sound"><div class="nav-left"><b>Pack son</b><span>Sons tout faits ou synthé</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="hud"><div class="nav-left"><b>Hitmarker &amp; HUD</b><span>Marqueur, dégâts, séries</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="damage"><div class="nav-left"><b>Dégâts reçus</b><span>Flash, secousse, PV bas</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="gfx"><div class="nav-left"><b>Graphisme &amp; ciel</b><span>Filtre, nuages, météo</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="combat"><div class="nav-left"><b>Combat &amp; véhicules</b><span>Impacts, flammes, pneus</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="killfeed"><div class="nav-left"><b>Kill feed &amp; mort</b><span>Liste kills, écran mort</span></div><span class="led"></span></button>
-      <button class="nav-item" data-tab="reshade"><div class="nav-left"><b>Preset ReShade</b><span>Couleurs côté joueur</span></div><span class="led"></span></button>
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="nav-group">Accueil</div>
+        <button class="nav-item active" data-tab="home" type="button">
+          <div class="nav-left"><b>Accueil</b><span>Styles et résumé</span></div>
+        </button>
 
-      <div class="nav-group">Publier</div>
-      <button class="nav-item" data-tab="server"><div class="nav-left"><b>Pack serveur</b><span>Installer ou exporter</span></div><span class="led warn"></span></button>
-    </aside>
+        <div class="nav-group">Créer</div>
+        <button class="nav-item" data-tab="blood" data-keywords="sang bloodfx couches sol textures" type="button">
+          <div class="nav-left"><b>Sang (BloodFX)</b><span>Couches, sol, textures</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="sound" data-keywords="son audio volume synthé" type="button">
+          <div class="nav-left"><b>Pack son</b><span>Sons tout faits ou synthé</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="hud" data-keywords="hitmarker hud marqueur dégâts" type="button">
+          <div class="nav-left"><b>Hitmarker &amp; HUD</b><span>Marqueur, dégâts, séries</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="damage" data-keywords="dégâts flash secousse pv" type="button">
+          <div class="nav-left"><b>Dégâts reçus</b><span>Flash, secousse, PV bas</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="gfx" data-keywords="graphisme ciel météo contraste" type="button">
+          <div class="nav-left"><b>Graphisme &amp; ciel</b><span>Filtre, nuages, météo</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="combat" data-keywords="combat véhicules impacts flammes pneus" type="button">
+          <div class="nav-left"><b>Combat &amp; véhicules</b><span>Impacts, flammes, pneus</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="killfeed" data-keywords="kill feed mort nom pack" type="button">
+          <div class="nav-left"><b>Kill feed &amp; mort</b><span>Liste kills, écran mort</span></div><span class="led"></span>
+        </button>
+        <button class="nav-item" data-tab="reshade" data-keywords="reshade saturation couleurs" type="button">
+          <div class="nav-left"><b>Preset ReShade</b><span>Couleurs côté joueur</span></div><span class="led"></span>
+        </button>
 
-    <main class="center">
-      <section id="tab-home">
-        <div class="hero">
-          <h1>Crée ton pack FiveM en 3 étapes</h1>
-          <ol class="steps">
-            <li>Lance l'assistant ou choisis un style ci-dessous</li>
-            <li>Ajuste le sang, les sons et le HUD avec l'aperçu</li>
-            <li>Télécharge le manifeste ou sauvegarde via le serveur</li>
-          </ol>
-          <div class="btn-row">
-            <button class="btn primary" id="assistantBtn">✨ Je débute : assistant</button>
-            <button class="btn" id="createPackBtn">📦 Créer le pack</button>
-            <button class="btn" data-jump="server">🎮 Pour mon jeu</button>
-          </div>
-        </div>
+        <div class="nav-group">Publier</div>
+        <button class="nav-item" data-tab="server" data-keywords="serveur manifest exporter" type="button">
+          <div class="nav-left"><b>Pack serveur</b><span>Installer ou exporter</span></div><span class="led warn"></span>
+        </button>
+      </aside>
 
-        <div class="section-title">Styles de départ</div>
-        <div class="styles-grid" id="stylesGrid"></div>
-
-        <div class="card" style="margin-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <b>Mes styles sauvegardés</b>
+      <main class="center" id="centerPanel">
+        <section id="tab-home">
+          <div class="hero">
+            <h1>Crée ton pack FiveM en 3 étapes</h1>
+            <ol class="steps">
+              <li>Lance l'assistant ou choisis un style ci-dessous</li>
+              <li>Ajuste le sang, les sons et le HUD avec l'aperçu</li>
+              <li>Télécharge le manifeste ou sauvegarde via le serveur</li>
+            </ol>
             <div class="btn-row">
-              <button class="btn" id="saveStyleBtn">+ Enregistrer le réglage actuel</button>
-              <button class="btn" id="copyShareBtn">Partager</button>
-              <button class="btn" id="importBtnTrigger">Importer un style</button>
+              <button class="btn primary" id="assistantBtn" type="button">✨ Je débute : assistant</button>
+              <button class="btn" id="createPackBtn" type="button">📦 Créer le pack</button>
+              <button class="btn" data-jump="server" type="button">🎮 Pour mon jeu</button>
             </div>
           </div>
-          <div id="savedStylesList" class="chips" style="margin-top:10px"></div>
-        </div>
-      </section>
 
-      <section id="tab-blood" class="hidden">
-        <div class="card">
-          <h3>Sang (BloodFX)</h3>
-          <div class="field"><label>Couleur du sang</label><input type="color" id="bloodColor" /></div>
-          <div class="field"><label>Taille des giclées</label><input type="range" id="bloodSize" min="0.4" max="2.5" step="0.1" /><span class="val" id="bloodSizeVal"></span></div>
-          <div class="field"><label>Densité / couches</label><input type="range" id="bloodDensity" min="1" max="5" step="1" /><span class="val" id="bloodDensityVal"></span></div>
-        </div>
-      </section>
+          <div class="section-title">Styles de départ</div>
+          <div class="styles-grid" id="stylesGrid"></div>
 
-      <section id="tab-sound" class="hidden">
-        <div class="card">
-          <h3>Pack son</h3>
-          <div class="field"><label>Style audio</label>
-            <select id="soundPreset">
-              <option value="clean">PvP Net (aigu / sec)</option>
-              <option value="heavy">Réaliste (grave / sourd)</option>
-              <option value="arcade">Arcade (vif)</option>
-            </select>
+          <div class="card" style="margin-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <b>Mes styles sauvegardés</b>
+              <div class="btn-row">
+                <button class="btn" id="saveStyleBtn" type="button">+ Enregistrer le réglage actuel</button>
+                <button class="btn" id="copyShareBtn" type="button">Partager</button>
+                <button class="btn" id="importBtnTrigger" type="button">Importer un style</button>
+              </div>
+            </div>
+            <div id="savedStylesList" class="chips" style="margin-top:10px"></div>
           </div>
-          <div class="field"><label>Volume aperçu</label><input type="range" id="soundVol" min="0" max="1" step="0.05" /><span class="val" id="soundVolVal"></span></div>
-        </div>
-      </section>
+        </section>
 
-      <section id="tab-hud" class="hidden">
-        <div class="card">
-          <h3>Hitmarker &amp; HUD</h3>
-          <div class="field"><label>Couleur hitmarker</label><input type="color" id="hudColor" /></div>
-          <div class="field"><label>Taille marqueur</label><input type="range" id="hudScale" min="0.6" max="2" step="0.1" /><span class="val" id="hudScaleVal"></span></div>
-        </div>
-      </section>
-
-      <section id="tab-damage" class="hidden">
-        <div class="card">
-          <h3>Dégâts reçus</h3>
-          <div class="field"><label>Intensité flash / secousse</label><input type="range" id="shakeAmt" min="0" max="18" step="1" /><span class="val" id="shakeAmtVal"></span></div>
-        </div>
-      </section>
-
-      <section id="tab-gfx" class="hidden">
-        <div class="card">
-          <h3>Graphisme &amp; ciel</h3>
-          <div class="field"><label>Ambiance ciel</label>
-            <select id="skyMood">
-              <option value="day">Jour clair</option>
-              <option value="sunset">Crépuscule</option>
-              <option value="storm">Orage sombre</option>
-            </select>
+        <section id="tab-blood" class="hidden">
+          <div class="card">
+            <h3>Sang (BloodFX)</h3>
+            <div class="field"><label for="bloodColor">Couleur du sang</label><input type="color" id="bloodColor" /></div>
+            <div class="field">
+              <label for="bloodSize">Taille des giclées</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="bloodSize" min="0.4" max="2.5" step="0.1" />
+                <span class="val" id="bloodSizeVal"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bloodDensity">Densité / couches</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="bloodDensity" min="1" max="5" step="1" />
+                <span class="val" id="bloodDensityVal"></span>
+              </div>
+            </div>
           </div>
-          <div class="field"><label>Contraste</label><input type="range" id="contrast" min="0.7" max="1.5" step="0.05" /><span class="val" id="contrastVal"></span></div>
-        </div>
-      </section>
+        </section>
 
-      <section id="tab-combat" class="hidden">
-        <div class="card">
-          <h3>Combat &amp; véhicules</h3>
-          <div class="chips" id="combatChips"></div>
-        </div>
-      </section>
-
-      <section id="tab-killfeed" class="hidden">
-        <div class="card">
-          <h3>Kill feed &amp; mort</h3>
-          <div class="field"><label>Nom du pack</label><input type="text" id="packName" /></div>
-        </div>
-      </section>
-
-      <section id="tab-reshade" class="hidden">
-        <div class="card">
-          <h3>Preset ReShade</h3>
-          <div class="field"><label>Saturation</label><input type="range" id="saturation" min="0.5" max="1.8" step="0.05" /><span class="val" id="saturationVal"></span></div>
-        </div>
-      </section>
-
-      <section id="tab-server" class="hidden">
-        <div class="card">
-          <h3>Pack serveur FiveM</h3>
-          <p style="color:var(--muted);font-size:13px">Télécharge les fichiers ou enregistre-les directement sur ton serveur via <code>server.js</code>.</p>
-          <div class="btn-row" style="margin-bottom:10px">
-            <button class="btn primary" id="saveServerBtn">💾 Sauvegarder sur le serveur</button>
-            <button class="btn" id="downloadManifestBtn">Télécharger fxmanifest.lua</button>
-            <button class="btn" id="downloadBundleBtn">Télécharger pack_config.json</button>
+        <section id="tab-sound" class="hidden">
+          <div class="card">
+            <h3>Pack son</h3>
+            <div class="field">
+              <label for="soundPreset">Style audio</label>
+              <select id="soundPreset">
+                <option value="clean">PvP Net (aigu / sec)</option>
+                <option value="heavy">Réaliste (grave / sourd)</option>
+                <option value="arcade">Arcade (vif)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="soundVol">Volume aperçu</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="soundVol" min="0" max="1" step="0.05" />
+                <span class="val" id="soundVolVal"></span>
+              </div>
+            </div>
           </div>
-          <pre id="manifestPreview" class="log" style="height:170px"></pre>
-        </div>
-      </section>
-    </main>
+        </section>
 
-    <aside class="preview">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b>Aperçu</b>
-        <span style="font-size:11px;color:var(--muted)" id="activeStyleBadge">Réaliste</span>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="previewCanvas" width="560" height="310"></canvas>
-      </div>
-      <div class="chips" id="featureChips"></div>
-      <div class="test-grid">
-        <button class="test-btn" data-hit="body">🩸 Corps</button>
-        <button class="test-btn" data-hit="head">💀 Tête</button>
-        <button class="test-btn" data-hit="kill">⚔️ Kill</button>
-        <button class="test-btn" data-hit="streak">🔥 Série</button>
-        <button class="test-btn" data-hit="dmg">💥 Coup reçu</button>
-        <button class="test-btn" data-hit="heal">💚 Soin</button>
-        <button class="test-btn run" id="testAllBtn">▶ Tout tester</button>
-        <button class="test-btn" id="clearFxBtn">🧹 Nettoyer</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="stHits">0</b><span>touchés</span></div>
-        <div class="stat"><b id="stHeads">0</b><span>têtes</span></div>
-        <div class="stat"><b id="stKills">0</b><span>kills</span></div>
-      </div>
-      <div class="log" id="testLog">Le journal des tests s'affiche ici.</div>
-      <button class="btn primary" style="width:100%" id="panelCreateBtn">📦 Créer le pack</button>
-    </aside>
+        <section id="tab-hud" class="hidden">
+          <div class="card">
+            <h3>Hitmarker &amp; HUD</h3>
+            <div class="field"><label for="hudColor">Couleur hitmarker</label><input type="color" id="hudColor" /></div>
+            <div class="field">
+              <label for="hudScale">Taille marqueur</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="hudScale" min="0.6" max="2" step="0.1" />
+                <span class="val" id="hudScaleVal"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-damage" class="hidden">
+          <div class="card">
+            <h3>Dégâts reçus</h3>
+            <div class="field">
+              <label for="shakeAmt">Intensité flash / secousse</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="shakeAmt" min="0" max="18" step="1" />
+                <span class="val" id="shakeAmtVal"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-gfx" class="hidden">
+          <div class="card">
+            <h3>Graphisme &amp; ciel</h3>
+            <div class="field">
+              <label for="skyMood">Ambiance ciel</label>
+              <select id="skyMood">
+                <option value="day">Jour clair</option>
+                <option value="sunset">Crépuscule</option>
+                <option value="storm">Orage sombre</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contrast">Contraste</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="contrast" min="0.7" max="1.5" step="0.05" />
+                <span class="val" id="contrastVal"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-combat" class="hidden">
+          <div class="card">
+            <h3>Combat &amp; véhicules</h3>
+            <div class="chips" id="combatChips"></div>
+          </div>
+        </section>
+
+        <section id="tab-killfeed" class="hidden">
+          <div class="card">
+            <h3>Kill feed &amp; mort</h3>
+            <div class="field"><label for="packName">Nom du pack</label><input type="text" id="packName" /></div>
+          </div>
+        </section>
+
+        <section id="tab-reshade" class="hidden">
+          <div class="card">
+            <h3>Preset ReShade</h3>
+            <div class="field">
+              <label for="saturation">Saturation</label>
+              <div style="display:flex;align-items:center;gap:8px;min-width:220px">
+                <input type="range" id="saturation" min="0.5" max="1.8" step="0.05" />
+                <span class="val" id="saturationVal"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-server" class="hidden">
+          <div class="card">
+            <h3>Pack serveur FiveM</h3>
+            <p style="color:var(--muted);font-size:13px">
+              Enregistre via <code>/api/save-pack</code> ou télécharge les fichiers localement.
+            </p>
+            <div class="btn-row" style="margin-bottom:10px">
+              <button class="btn primary" id="saveServerBtn" type="button">💾 Sauvegarder sur le serveur</button>
+              <button class="btn" id="downloadManifestBtn" type="button">Télécharger fxmanifest.lua</button>
+              <button class="btn" id="downloadBundleBtn" type="button">Télécharger pack_config.json</button>
+            </div>
+            <pre id="manifestPreview" class="log" style="height:170px"></pre>
+          </div>
+        </section>
+      </main>
+
+      <aside class="preview">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>Aperçu</b>
+          <span style="font-size:11px;color:var(--muted)" id="activeStyleBadge">Réaliste</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="previewCanvas" width="560" height="310"></canvas>
+        </div>
+        <div class="chips" id="featureChips"></div>
+        <div class="test-grid">
+          <button class="test-btn" data-hit="body" type="button">🩸 Corps</button>
+          <button class="test-btn" data-hit="head" type="button">💀 Tête</button>
+          <button class="test-btn" data-hit="kill" type="button">⚔️ Kill</button>
+          <button class="test-btn" data-hit="streak" type="button">🔥 Série</button>
+          <button class="test-btn" data-hit="dmg" type="button">💥 Coup reçu</button>
+          <button class="test-btn" data-hit="heal" type="button">💚 Soin</button>
+          <button class="test-btn run" id="testAllBtn" type="button">▶ Tout tester</button>
+          <button class="test-btn" id="clearFxBtn" type="button">🧹 Nettoyer</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="stHits">0</b><span>touchés</span></div>
+          <div class="stat"><b id="stHeads">0</b><span>têtes</span></div>
+          <div class="stat"><b id="stKills">0</b><span>kills</span></div>
+        </div>
+        <div class="log" id="testLog">Le journal des tests s'affiche ici.</div>
+        <button class="btn primary" style="width:100%" id="panelCreateBtn" type="button">📦 Créer le pack</button>
+      </aside>
+    </div>
   </div>
 
-<script>
-const STYLES = {
-  realiste: { name:"Réaliste", desc:"Sang sombre, sons sourds, pas de HUD", bloodColor:"#6b0b16", bloodSize:1.2, bloodDensity:3, hudColor:"#e5e7eb", hudScale:0.9, shakeAmt:9, skyMood:"storm", contrast:1.1, saturation:0.85, soundPreset:"heavy" },
-  pvp:      { name:"PvP arcade", desc:"Hitmarker, dégâts, séries, sons nets", bloodColor:"#e11d48", bloodSize:1.0, bloodDensity:2, hudColor:"#22c55e", hudScale:1.3, shakeAmt:4, skyMood:"day", contrast:1.2, saturation:1.25, soundPreset:"clean" },
-  gore:     { name:"Gore", desc:"Giclées énormes, flaques géantes", bloodColor:"#b91c1c", bloodSize:2.2, bloodDensity:5, hudColor:"#f43f5e", hudScale:1.2, shakeAmt:14, skyMood:"sunset", contrast:1.25, saturation:1.2, soundPreset:"heavy" },
-  cinema:   { name:"Cinéma", desc:"Filtre ciné, vignette, effets flous", bloodColor:"#881337", bloodSize:1.1, bloodDensity:2, hudColor:"#fbbf24", hudScale:1.0, shakeAmt:6, skyMood:"sunset", contrast:1.15, saturation:0.95, soundPreset:"arcade" },
-  discret:  { name:"Discret", desc:"Effets légers, petit point, volume bas", bloodColor:"#9f1239", bloodSize:0.6, bloodDensity:1, hudColor:"#93c5fd", hudScale:0.75, shakeAmt:2, skyMood:"day", contrast:1.0, saturation:1.0, soundPreset:"clean" }
-};
-
-let state = {
-  packName: "mon_pack_fivem",
-  style: "realiste",
-  bloodColor: "#6b0b16",
-  bloodSize: 1.2,
-  bloodDensity: 3,
-  soundPreset: "heavy",
-  soundVol: 0.35,
-  hudColor: "#e5e7eb",
-  hudScale: 0.9,
-  shakeAmt: 9,
-  skyMood: "storm",
-  contrast: 1.1,
-  saturation: 0.85,
-  combatFlags: { impacts:true, flammes:true, pneus:true, killfeed:true, reshade:true },
-  stats: { hits:0, heads:0, kills:0 }
-};
-
-const particles = [];
-let hitmarkerTimer = 0, hitmarkerHead = false, flashAlpha = 0, shakeTimer = 0, audioCtx;
-
-function beep(type) {
-  if (state.soundVol <= 0) return;
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  const map = { body:[220,0.06], head:[680,0.09], kill:[920,0.14], streak:[1180,0.18], dmg:[110,0.16], heal:[520,0.12] };
-  const [freq, dur] = map[type] || [300,0.08];
-  o.type = state.soundPreset === "heavy" ? "sawtooth" : "triangle";
-  o.frequency.value = freq * (state.soundPreset === "clean" ? 1.15 : 1);
-  g.gain.value = state.soundVol * 0.25;
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(); o.stop(audioCtx.currentTime + dur);
-}
-
-function logMsg(msg) {
-  testLog.innerHTML = `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>` + testLog.innerHTML;
-}
-
-function spawnBurst(x, y, kind) {
-  beep(kind);
-  const count = Math.round(12 * state.bloodSize * (state.bloodDensity / 2));
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = (1 + Math.random() * 4.5) * (kind === "heal" ? 0.5 : 1);
-    particles.push({
-      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
-      r: (2 + Math.random() * 3.5) * (kind === "heal" ? 0.8 : state.bloodSize * 0.7),
-      color: kind === "heal" ? "#22c55e" : kind === "streak" ? "#f97316" : state.bloodColor,
-      life: 1
-    });
-  }
-  if (["body","head","kill","streak"].includes(kind)) {
-    hitmarkerTimer = 14; hitmarkerHead = (kind === "head" || kind === "kill");
-    state.stats.hits++;
-    if (kind === "head") state.stats.heads++;
-    if (kind === "kill" || kind === "streak") { state.stats.kills++; state.stats.heads++; }
-    logMsg(`${kind.toUpperCase()} sur cible`);
-  } else if (kind === "dmg") {
-    flashAlpha = 0.45; shakeTimer = state.shakeAmt; logMsg("Coup reçu");
-  } else if (kind === "heal") {
-    logMsg("Soin appliqué");
-  }
-  stHits.textContent = state.stats.hits; stHeads.textContent = state.stats.heads; stKills.textContent = state.stats.kills;
-}
-
-function renderChips() {
-  featureChips.innerHTML = ""; combatChips.innerHTML = "";
-  Object.entries(state.combatFlags).forEach(([k, v]) => {
-    const mk = () => {
-      const b = document.createElement("button");
-      b.className = "chip" + (v ? " on" : ""); b.textContent = k;
-      b.onclick = () => { state.combatFlags[k] = !state.combatFlags[k]; syncInputs(); };
-      return b;
+  <script>
+    const STYLES = {
+      realiste: { name: "Réaliste", desc: "Sang sombre, sons sourds, pas de HUD", bloodColor: "#6b0b16", bloodSize: 1.2, bloodDensity: 3, hudColor: "#e5e7eb", hudScale: 0.9, shakeAmt: 9, skyMood: "storm", contrast: 1.1, saturation: 0.85, soundPreset: "heavy" },
+      pvp:      { name: "PvP arcade", desc: "Hitmarker, dégâts, séries, sons nets", bloodColor: "#e11d48", bloodSize: 1.0, bloodDensity: 2, hudColor: "#22c55e", hudScale: 1.3, shakeAmt: 4, skyMood: "day", contrast: 1.2, saturation: 1.25, soundPreset: "clean" },
+      gore:     { name: "Gore", desc: "Giclées énormes, flaques géantes", bloodColor: "#b91c1c", bloodSize: 2.2, bloodDensity: 5, hudColor: "#f43f5e", hudScale: 1.2, shakeAmt: 14, skyMood: "sunset", contrast: 1.25, saturation: 1.2, soundPreset: "heavy" },
+      cinema:   { name: "Cinéma", desc: "Filtre ciné, vignette, effets flous", bloodColor: "#881337", bloodSize: 1.1, bloodDensity: 2, hudColor: "#fbbf24", hudScale: 1.0, shakeAmt: 6, skyMood: "sunset", contrast: 1.15, saturation: 0.95, soundPreset: "arcade" },
+      discret:  { name: "Discret", desc: "Effets légers, petit point, volume bas", bloodColor: "#9f1239", bloodSize: 0.6, bloodDensity: 1, hudColor: "#93c5fd", hudScale: 0.75, shakeAmt: 2, skyMood: "day", contrast: 1.0, saturation: 1.0, soundPreset: "clean" }
     };
-    featureChips.appendChild(mk()); combatChips.appendChild(mk());
-  });
-}
 
-function renderManifest() {
-  manifestPreview.textContent =
-`fx_version 'cerulean'
-game 'gta5'
+    const state = {
+      packName: "mon_pack_fivem",
+      style: "realiste",
+      bloodColor: "#6b0b16",
+      bloodSize: 1.2,
+      bloodDensity: 3,
+      soundPreset: "heavy",
+      soundVol: 0.35,
+      hudColor: "#e5e7eb",
+      hudScale: 0.9,
+      shakeAmt: 9,
+      skyMood: "storm",
+      contrast: 1.1,
+      saturation: 0.85,
+      combatFlags: { impacts: true, flammes: true, pneus: true, killfeed: true, reshade: true },
+      stats: { hits: 0, heads: 0, kills: 0 }
+    };
 
-name '${state.packName}'
-description 'Pack généré via Créateur Pack FiveM (${state.style})'
+    const $ = (id) => document.getElementById(id);
+    const particles = [];
+    let hitmarkerTimer = 0;
+    let hitmarkerHead = false;
+    let flashAlpha = 0;
+    let shakeTimer = 0;
+    let audioCtx;
 
-files {
-  'data/pack_config.json'
-}`;
-}
+    function logMsg(msg) {
+      const el = $("testLog");
+      const line = document.createElement("div");
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      el.prepend(line);
+    }
 
-function syncInputs() {
-  packName.value = state.packName;
-  bloodColor.value = state.bloodColor;
-  bloodSize.value = state.bloodSize; bloodSizeVal.textContent = state.bloodSize + "x";
-  bloodDensity.value = state.bloodDensity; bloodDensityVal.textContent = state.bloodDensity;
-  soundPreset.value = state.soundPreset;
-  soundVol.value = state.soundVol; soundVolVal.textContent = Math.round(state.soundVol*100) + "%";
-  hudColor.value = state.hudColor;
-  hudScale.value = state.hudScale; hudScaleVal.textContent = state.hudScale + "x";
-  shakeAmt.value = state.shakeAmt; shakeAmtVal.textContent = state.shakeAmt;
-  skyMood.value = state.skyMood;
-  contrast.value = state.contrast; contrastVal.textContent = state.contrast;
-  saturation.value = state.saturation; saturationVal.textContent = state.saturation;
-  activeStyleBadge.textContent = STYLES[state.style]?.name || state.style;
-  document.querySelectorAll(".style-card").forEach(c => c.classList.toggle("active", c.dataset.style === state.style));
-  renderChips(); renderManifest();
-}
+    function beep(type) {
+      if (state.soundVol <= 0) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const presets = {
+        body: [220, 0.06],
+        head: [680, 0.09],
+        kill: [920, 0.14],
+        streak: [1180, 0.18],
+        dmg: [110, 0.16],
+        heal: [520, 0.12]
+      };
+      const [freq, dur] = presets[type] || [300, 0.08];
+      osc.type = state.soundPreset === "heavy" ? "sawtooth" : "triangle";
+      osc.frequency.value = freq * (state.soundPreset === "clean" ? 1.15 : 1);
+      gain.gain.value = state.soundVol * 0.22;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
 
-function renderStylesGrid() {
-  stylesGrid.innerHTML = "";
-  Object.entries(STYLES).forEach(([key, s]) => {
-    const card = document.createElement("button");
-    card.className = "style-card"; card.dataset.style = key;
-    card.innerHTML = `<b>${s.name}</b><span>${s.desc}</span>`;
-    card.onclick = () => { state.style = key; Object.assign(state, s); syncInputs(); logMsg("Style : " + s.name); };
-    stylesGrid.appendChild(card);
-  });
-}
+    function spawnBurst(x, y, kind) {
+      beep(kind);
+      const count = Math.max(4, Math.round(12 * state.bloodSize * (state.bloodDensity / 2)));
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (1 + Math.random() * 4.5) * (kind === "heal" ? 0.5 : 1);
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          r: (2 + Math.random() * 3.5) * (kind === "heal" ? 0.8 : state.bloodSize * 0.7),
+          color: kind === "heal" ? "#22c55e" : kind === "streak" ? "#f97316" : state.bloodColor,
+          life: 1
+        });
+      }
 
-function renderSavedStyles() {
-  const saved = JSON.parse(localStorage.getItem("fivem_saved_styles") || "[]");
-  savedStylesList.innerHTML = saved.length ? "" : "<span style='color:var(--muted);font-size:12px'>Aucun style enregistré.</span>";
-  saved.forEach(item => {
-    const b = document.createElement("button");
-    b.className = "chip on"; b.textContent = item.name;
-    b.onclick = () => { Object.assign(state, item.data); syncInputs(); logMsg("Style appliqué : " + item.name); };
-    savedStylesList.appendChild(b);
-  });
-}
+      if (["body", "head", "kill", "streak"].includes(kind)) {
+        hitmarkerTimer = 14;
+        hitmarkerHead = kind === "head" || kind === "kill";
+        state.stats.hits += 1;
+        if (kind === "head") state.stats.heads += 1;
+        if (kind === "kill" || kind === "streak") { state.stats.kills += 1; state.stats.heads += 1; }
+        logMsg(`${kind.toUpperCase()} sur cible`);
+      } else if (kind === "dmg") {
+        flashAlpha = 0.45;
+        shakeTimer = state.shakeAmt;
+        logMsg("Coup reçu (flash + secousse)");
+      } else if (kind === "heal") {
+        logMsg("Soin appliqué");
+      }
 
-function openTab(tab) {
-  document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tab));
-  document.querySelectorAll("main > section").forEach(sec => sec.classList.toggle("hidden", sec.id !== "tab-" + tab));
-}
-document.querySelectorAll(".nav-item").forEach(n => n.onclick = () => openTab(n.dataset.tab));
-document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => openTab(b.dataset.jump));
-modeServerBtn.onclick = createPackBtn.onclick = panelCreateBtn.onclick = () => openTab("server");
-assistantBtn.onclick = () => openTab("blood");
+      $("stHits").textContent = state.stats.hits;
+      $("stHeads").textContent = state.stats.heads;
+      $("stKills").textContent = state.stats.kills;
+    }
 
-["bloodColor","soundPreset","hudColor","skyMood","packName"].forEach(id =>
-  document.getElementById(id).addEventListener("input", e => { state[id] = e.target.value; syncInputs(); })
-);
-["bloodSize","bloodDensity","soundVol","hudScale","shakeAmt","contrast","saturation"].forEach(id =>
-  document.getElementById(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); syncInputs(); })
-);
+    function buildManifest() {
+      const safeName = (state.packName || "mon_pack_fivem").replace(/[^a-zA-Z0-9_-]/g, "_");
+      return [
+        "fx_version 'cerulean'",
+        "game 'gta5'",
+        "",
+        `name '${safeName}'`,
+        `description 'Pack généré via Créateur Pack FiveM (${state.style})'`,
+        "",
+        "files {",
+        "  'data/pack_config.json'",
+        "}"
+      ].join("\n");
+    }
 
-document.querySelectorAll("[data-hit]").forEach(b => b.onclick = () => spawnBurst(280, 165, b.dataset.hit));
-clearFxBtn.onclick = () => { particles.length = 0; flashAlpha = 0; logMsg("Nettoyé."); };
-testAllBtn.onclick = () => ["body","head","kill","streak","dmg","heal"].forEach((k, i) => setTimeout(() => spawnBurst(280, 165, k), i * 260));
-previewCanvas.addEventListener("click", e => {
-  const r = previewCanvas.getBoundingClientRect();
-  const x = (e.clientX - r.left) * (previewCanvas.width / r.width);
-  const y = (e.clientY - r.top) * (previewCanvas.height / r.height);
-  spawnBurst(x, y, y < 135 ? "head" : "body");
-});
+    function renderChips() {
+      const wrap = $("featureChips");
+      const combat = $("combatChips");
+      wrap.innerHTML = "";
+      combat.innerHTML = "";
 
-function downloadFile(name, content) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
-  a.download = name; a.click();
-}
-exportJsonBtn.onclick = downloadBundleBtn.onclick = () => downloadFile(state.packName + ".json", JSON.stringify(state, null, 2));
-downloadManifestBtn.onclick = () => downloadFile("fxmanifest.lua", manifestPreview.textContent);
+      Object.entries(state.combatFlags).forEach(([key, active]) => {
+        const makeChip = () => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (active ? " on" : "");
+          btn.textContent = key;
+          btn.addEventListener("click", () => {
+            state.combatFlags[key] = !state.combatFlags[key];
+            syncInputs();
+          });
+          return btn;
+        };
+        wrap.appendChild(makeChip());
+        combat.appendChild(makeChip());
+      });
+    }
 
-saveStyleBtn.onclick = savePresetBtn.onclick = () => {
-  const name = prompt("Nom du style ?", state.packName + "_" + state.style);
-  if (!name) return;
-  const saved = JSON.parse(localStorage.getItem("fivem_saved_styles") || "[]");
-  saved.push({ name, data: JSON.parse(JSON.stringify(state)) });
-  localStorage.setItem("fivem_saved_styles", JSON.stringify(saved));
-  renderSavedStyles(); logMsg("Sauvegardé : " + name);
-};
+    function syncInputs() {
+      $("packName").value = state.packName;
+      $("bloodColor").value = state.bloodColor;
+      $("bloodSize").value = state.bloodSize;
+      $("bloodSizeVal").textContent = `${state.bloodSize.toFixed(1)}x`;
+      $("bloodDensity").value = state.bloodDensity;
+      $("bloodDensityVal").textContent = String(state.bloodDensity);
+      $("soundPreset").value = state.soundPreset;
+      $("soundVol").value = state.soundVol;
+      $("soundVolVal").textContent = `${Math.round(state.soundVol * 100)}%`;
+      $("hudColor").value = state.hudColor;
+      $("hudScale").value = state.hudScale;
+      $("hudScaleVal").textContent = `${state.hudScale.toFixed(1)}x`;
+      $("shakeAmt").value = state.shakeAmt;
+      $("shakeAmtVal").textContent = String(state.shakeAmt);
+      $("skyMood").value = state.skyMood;
+      $("contrast").value = state.contrast;
+      $("contrastVal").textContent = state.contrast.toFixed(2);
+      $("saturation").value = state.saturation;
+      $("saturationVal").textContent = state.saturation.toFixed(2);
+      $("activeStyleBadge").textContent = STYLES[state.style]?.name || state.style;
 
-saveServerBtn.onclick = async () => {
-  try {
-    const res = await fetch("/api/save-pack", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ packName: state.packName, manifest: manifestPreview.textContent, config: state })
+      document.querySelectorAll(".style-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.style === state.style);
+      });
+
+      renderChips();
+      $("manifestPreview").textContent = buildManifest();
+    }
+
+    function renderStylesGrid() {
+      const grid = $("stylesGrid");
+      grid.innerHTML = "";
+      Object.entries(STYLES).forEach(([key, preset]) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "style-card";
+        card.dataset.style = key;
+        card.innerHTML = `<b>${preset.name}</b><span>${preset.desc}</span>`;
+        card.addEventListener("click", () => {
+          state.style = key;
+          Object.assign(state, preset);
+          syncInputs();
+          logMsg(`Style chargé : ${preset.name}`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSavedStyles() {
+      const list = $("savedStylesList");
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("fivem_saved_styles") || "[]"); } catch {}
+      list.innerHTML = "";
+      if (!saved.length) {
+        list.innerHTML = "<span style='color:var(--muted);font-size:12px'>Aucun style enregistré.</span>";
+        return;
+      }
+      saved.forEach((item) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip on";
+        chip.textContent = item.name;
+        chip.addEventListener("click", () => {
+          Object.assign(state, item.data || {});
+          syncInputs();
+          logMsg(`Style appliqué : ${item.name}`);
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    function openTab(tab) {
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === tab));
+      document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("hidden", s.id !== `tab-${tab}`));
+    }
+
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Navigation & recherche
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => openTab(btn.dataset.tab));
     });
-    const data = await res.json();
-    if (data.ok) { logMsg(data.message); alert(data.message); }
-    else { alert("Erreur : " + data.error); }
-  } catch (err) {
-    alert("Serveur indisponible : " + err.message);
-  }
-};
-
-importBtnTrigger.onclick = () => importJsonInput.click();
-importJsonInput.onchange = e => {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { Object.assign(state, JSON.parse(reader.result)); syncInputs(); logMsg("Config importée."); }
-    catch { alert("JSON invalide."); }
-  };
-  reader.readAsText(file);
-};
-copyShareBtn.onclick = () => {
-  navigator.clipboard?.writeText(btoa(JSON.stringify(state)));
-  logMsg("Code de partage copié.");
-};
-
-const ctx = previewCanvas.getContext("2d");
-function loop() {
-  const dx = shakeTimer > 0 ? (Math.random() - .5) * shakeTimer : 0;
-  const dy = shakeTimer > 0 ? (Math.random() - .5) * shakeTimer : 0;
-  if (shakeTimer > 0) shakeTimer *= 0.85;
-  ctx.save();
-  ctx.filter = `contrast(${state.contrast}) saturate(${state.saturation})`;
-  ctx.translate(dx, dy);
-  ctx.fillStyle = state.skyMood === "day" ? "#3b82f6" : state.skyMood === "sunset" ? "#7c2d12" : "#1e293b";
-  ctx.fillRect(0, 0, 560, 215);
-  ctx.fillStyle = "#3f3f46"; ctx.fillRect(0, 215, 560, 95);
-  ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(280, 118, 22, 0, Math.PI*2); ctx.fill();
-  ctx.fillRect(256, 146, 48, 86);
-  ctx.fillStyle = "#22c55e"; ctx.fillRect(252, 82, 56, 7);
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.025;
-    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-  ctx.globalAlpha = 1;
-  if (hitmarkerTimer > 0) {
-    hitmarkerTimer--; const s = 10 * state.hudScale;
-    ctx.strokeStyle = hitmarkerHead ? "#ef4444" : state.hudColor; ctx.lineWidth = 2.5;
-    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b]) => {
-      ctx.beginPath(); ctx.moveTo(280 + a*4, 145 + b*4); ctx.lineTo(280 + a*(4+s), 145 + b*(4+s)); ctx.stroke();
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => openTab(btn.dataset.jump));
     });
-  }
-  if (flashAlpha > 0) { ctx.fillStyle = `rgba(220,38,38,${flashAlpha})`; ctx.fillRect(0, 0, 560, 310); flashAlpha *= 0.88; }
-  ctx.restore();
-  requestAnimationFrame(loop);
-}
+    $("modeServerBtn").addEventListener("click", () => openTab("server"));
+    $("createPackBtn").addEventListener("click", () => openTab("server"));
+    $("panelCreateBtn").addEventListener("click", () => openTab("server"));
+    $("assistantBtn").addEventListener("click", () => openTab("blood"));
 
-renderStylesGrid(); renderSavedStyles(); syncInputs(); loop();
-</script>
+    $("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".nav-item[data-keywords]").forEach((item) => {
+        const hay = `${item.textContent} ${item.dataset.keywords}`.toLowerCase();
+        item.classList.toggle("hidden", Boolean(q) && !hay.includes(q));
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("searchInput").focus();
+      }
+    });
+
+    // Inputs
+    ["bloodColor", "soundPreset", "hudColor", "skyMood", "packName"].forEach((id) => {
+      $(id).addEventListener("input", (e) => { state[id] = e.target.value; syncInputs(); });
+    });
+    ["bloodSize", "bloodDensity", "soundVol", "hudScale", "shakeAmt", "contrast", "saturation"].forEach((id) => {
+      $(id).addEventListener("input", (e) => { state[id] = parseFloat(e.target.value); syncInputs(); });
+    });
+
+    // Aperçu & tests
+    const canvas = $("previewCanvas");
+    const ctx = canvas.getContext("2d");
+
+    document.querySelectorAll("[data-hit]").forEach((btn) => {
+      btn.addEventListener("click", () => spawnBurst(280, 165, btn.dataset.hit));
+    });
+    $("clearFxBtn").addEventListener("click", () => {
+      particles.length = 0;
+      flashAlpha = 0;
+      logMsg("Effets nettoyés.");
+    });
+    $("testAllBtn").addEventListener("click", () => {
+      ["body", "head", "kill", "streak", "dmg", "heal"].forEach((k, i) => {
+        setTimeout(() => spawnBurst(280, 165, k), i * 260);
+      });
+    });
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      spawnBurst(x, y, y < 135 ? "head" : "body");
+    });
+
+    // Styles / Export / Import
+    const saveStyleAction = () => {
+      const name = prompt("Nom du style ?", `${state.packName}_${state.style}`);
+      if (!name) return;
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("fivem_saved_styles") || "[]"); } catch {}
+      saved.push({ name, data: JSON.parse(JSON.stringify(state)) });
+      localStorage.setItem("fivem_saved_styles", JSON.stringify(saved));
+      renderSavedStyles();
+      logMsg(`Style sauvegardé : ${name}`);
+    };
+    $("saveStyleBtn").addEventListener("click", saveStyleAction);
+    $("savePresetBtn").addEventListener("click", saveStyleAction);
+
+    $("exportJsonBtn").addEventListener("click", () => downloadFile(`${state.packName}.json`, JSON.stringify(state, null, 2)));
+    $("downloadBundleBtn").addEventListener("click", () => downloadFile("pack_config.json", JSON.stringify(state, null, 2)));
+    $("downloadManifestBtn").addEventListener("click", () => downloadFile("fxmanifest.lua", buildManifest()));
+
+    const triggerImport = () => $("importJsonInput").click();
+    $("importBtnTrigger").addEventListener("click", triggerImport);
+    $("importBtnTop").addEventListener("click", triggerImport);
+    $("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          Object.assign(state, JSON.parse(String(reader.result || "{}")));
+          syncInputs();
+          logMsg("Configuration importée.");
+        } catch {
+          alert("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $("copyShareBtn").addEventListener("click", async () => {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      try {
+        await navigator.clipboard.writeText(payload);
+        logMsg("Code de partage copié.");
+      } catch {
+        logMsg("Copie auto indisponible.");
+      }
+    });
+
+    // Sauvegarde serveur avec repli local
+    $("saveServerBtn").addEventListener("click", async () => {
+      const manifest = buildManifest();
+      try {
+        const res = await fetch("/api/save-pack", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ packName: state.packName, manifest, config: state })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        $("apiDot").classList.remove("off");
+        $("apiStatusLabel").textContent = "API connectée";
+        logMsg(data.message || "Pack sauvegardé sur le serveur.");
+      } catch (err) {
+        $("apiDot").classList.add("off");
+        $("apiStatusLabel").textContent = "Mode local";
+        downloadFile("fxmanifest.lua", manifest);
+        downloadFile("pack_config.json", JSON.stringify(state, null, 2));
+        logMsg(`API indisponible (${err.message}) -> téléchargement local.`);
+      }
+    });
+
+    function renderLoop() {
+      const dx = shakeTimer > 0 ? (Math.random() - 0.5) * shakeTimer : 0;
+      const dy = shakeTimer > 0 ? (Math.random() - 0.5) * shakeTimer : 0;
+      if (shakeTimer > 0) shakeTimer *= 0.85;
+
+      ctx.save();
+      ctx.filter = `contrast(${state.contrast}) saturate(${state.saturation})`;
+      ctx.translate(dx, dy);
+
+      ctx.fillStyle = state.skyMood === "day" ? "#3b82f6" : state.skyMood === "sunset" ? "#7c2d12" : "#1e293b";
+      ctx.fillRect(0, 0, canvas.width, 215);
+      ctx.fillStyle = "#3f3f46";
+      ctx.fillRect(0, 215, canvas.width, 95);
+
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(280, 118, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(256, 146, 48, 86);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(252, 82, 56, 7);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18;
+        p.life -= 0.025;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      if (hitmarkerTimer > 0) {
+        hitmarkerTimer -= 1;
+        const size = 10 * state.hudScale;
+        ctx.strokeStyle = hitmarkerHead ? "#ef4444" : state.hudColor;
+        ctx.lineWidth = 2.5;
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([ax, ay]) => {
+          ctx.beginPath();
+          ctx.moveTo(280 + ax * 4, 145 + ay * 4);
+          ctx.lineTo(280 + ax * (4 + size), 145 + ay * (4 + size));
+          ctx.stroke();
+        });
+      }
+
+      if (flashAlpha > 0) {
+        ctx.fillStyle = `rgba(220, 38, 38, ${flashAlpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        flashAlpha *= 0.88;
+      }
+
+      ctx.restore();
+      requestAnimationFrame(renderLoop);
+    }
+
+    renderStylesGrid();
+    renderSavedStyles();
+    syncInputs();
+    renderLoop();
+  </script>
 </body>
 </html>
